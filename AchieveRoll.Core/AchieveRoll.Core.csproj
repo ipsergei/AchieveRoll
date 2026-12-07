@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="ValveKeyValue" Version="0.80.0.542" />
+  </ItemGroup>
+
 </Project>
