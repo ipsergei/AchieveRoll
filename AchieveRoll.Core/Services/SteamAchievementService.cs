@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using AchieveRoll.Core.Models;
+using System.Diagnostics;
 
 namespace AchieveRoll.Core.Services
 {
@@ -88,11 +89,22 @@ namespace AchieveRoll.Core.Services
                     continue;
                 }
 
-                SteamAchievementProgress? gameProgress = ReadGameProgress(filePath, appId);
-
-                if (gameProgress != null)
+                try
                 {
-                    progress[appId] = gameProgress;
+                    SteamAchievementProgress? gameProgress = ReadGameProgress(filePath, appId);
+
+                    if (gameProgress != null)
+                    {
+                        progress[appId] = gameProgress;
+                    }
+                }
+                catch (Exception exception) when (
+                    exception is IOException ||
+                    exception is JsonException ||
+                    exception is UnauthorizedAccessException)
+                {
+                    Debug.WriteLine(
+                        $"Ошибка чтения кеша игры {appId}: {exception.Message}");
                 }
             }
 
@@ -137,8 +149,13 @@ namespace AchieveRoll.Core.Services
                     return null;
                 }
 
-                int total = totalElement.GetInt32();
-                int unlocked = unlockedElement.GetInt32();
+                if (totalElement.ValueKind != JsonValueKind.Number ||
+                    unlockedElement.ValueKind != JsonValueKind.Number ||
+                    !totalElement.TryGetInt32(out int total) ||
+                    !unlockedElement.TryGetInt32(out int unlocked))
+                {
+                    return null;
+                }
 
                 if (total <= 0 || unlocked < 0 || unlocked > total)
                 {
