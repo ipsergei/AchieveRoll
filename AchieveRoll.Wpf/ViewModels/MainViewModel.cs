@@ -18,6 +18,7 @@ namespace AchieveRoll.Wpf.ViewModels
         private readonly RandomGameService _randomGameService = new();
         private readonly GameHistoryService _gameHistoryService = new(Path.Combine(AppContext.BaseDirectory, "data"));
         private readonly SteamAchievementDetailsService _achievementDetailsService = new();
+        private readonly SteamAchievementCatalogService _achievementCatalogService = new();
 
         private string _status = "Steam не подключён";
         private string _historyStatus = "";
@@ -383,9 +384,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
             try
             {
-                List<SteamAchievement>? achievements = await Task.Run(() =>
-                    _achievementDetailsService.LoadAchievements(
-                        steamInfo, game.AppId));
+                List<SteamAchievement>? achievements = await LoadAchievementListAsync(steamInfo, game.AppId, progress);
 
                 if (loadVersion != _achievementLoadVersion)
                 {
@@ -466,6 +465,68 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 AchievementStatus = "Не удалось открыть руководства Steam.";
                 Debug.WriteLine(exception);
+            }
+        }
+
+        private async Task<List<SteamAchievement>?> LoadAchievementListAsync(
+            SteamInfo steamInfo,
+            uint appId,
+            SteamAchievementProgress? progress)
+        {
+            List<SteamAchievement>? localAchievements = null;
+
+            try
+            {
+                localAchievements = await Task.Run(() =>
+                    _achievementDetailsService.LoadAchievements(steamInfo, appId));
+            }
+            catch (Exception exception)
+            {
+                Debug.WriteLine(exception);
+            }
+
+            if (localAchievements != null &&
+                localAchievements.Count > 0 &&
+                (progress == null || localAchievements.Count == progress.Total))
+            {
+                return localAchievements;
+            }
+
+            try
+            {
+                List<SteamAchievement> catalog =
+                    await _achievementCatalogService.LoadAchievementsAsync(appId);
+
+                if (catalog.Count == 0)
+                {
+                    return localAchievements;
+                }
+
+                Dictionary<string, bool?> statuses = new();
+
+                try
+                {
+                    statuses = await Task.Run(() =>
+                        _achievementDetailsService.LoadCachedStatuses(steamInfo, appId));
+                }
+                catch (Exception exception)
+                {
+                    Debug.WriteLine(exception);
+                }
+
+                return _achievementCatalogService.ApplyProgress(
+                    catalog, statuses, progress);
+            }
+            catch (Exception exception)
+            {
+                Debug.WriteLine(exception);
+
+                if (localAchievements != null && localAchievements.Count > 0)
+                {
+                    return localAchievements;
+                }
+
+                throw;
             }
         }
     }

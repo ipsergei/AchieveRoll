@@ -277,5 +277,36 @@ namespace AchieveRoll.Core.Services
 
             return null;
         }
+
+        public Dictionary<string, bool?> LoadCachedStatuses(SteamInfo steamInfo, uint appId)
+        {
+            uint accountId = checked((uint)(steamInfo.SteamId - SteamIdBase));
+
+            string filePath = Path.Combine(
+                steamInfo.InstallPath,
+                "userdata",
+                accountId.ToString(),
+                "config",
+                "librarycache",
+                $"{appId}.json");
+
+            if (!File.Exists(filePath))
+            {
+                return new Dictionary<string, bool?>();
+            }
+
+            using FileStream stream = new(
+                filePath,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete);
+
+            using JsonDocument document = JsonDocument.Parse(stream);
+
+            JsonElement data = FindSection(
+                document.RootElement, "achievements");
+
+            return ReadStatuses(data);
+        }
     }
 }
