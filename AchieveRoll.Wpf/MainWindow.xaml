@@ -11,76 +11,11 @@
         FontFamily="Segoe UI">
 
     <Window.Resources>
-
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="#8B5CF6"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Height" Value="50"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="12">
-
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#7C3AED"/>
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#6D28D9"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="#9494A8"/>
-            <Setter Property="Background" Value="#1C1C27"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="24,12"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}"
-                                CornerRadius="8">
-
-                            <ContentPresenter ContentSource="Header"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#8B5CF6"/>
-                    <Setter Property="Foreground" Value="White"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/DarkTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Window.Resources>
 
     <Grid>
@@ -122,7 +57,9 @@
 
         </StackPanel>
 
-        <Grid Margin="28">
+        <Grid Margin="28"
+              MaxWidth="1400"
+              HorizontalAlignment="Stretch">
 
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -238,12 +175,12 @@
                         <Run Text="{Binding SelectedGameItem.ProgressText,
                                             Mode=OneWay}"/>
                                     </TextBlock>
-                                    
+
                                     <TextBlock Text="{Binding HistoryStatus}"
                                                Foreground="#F87171"
                                                TextAlignment="Center"
                                                TextWrapping="Wrap"/>
-                                    
+
                                 </StackPanel>
                             </Border>
 
@@ -268,7 +205,7 @@
                             </Border>
                         </Grid>
 
-                        <Grid Grid.Row="2" Margin="12,0,12,10">
+                        <Grid Grid.Row="2" Margin="0,0,37,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="110"/>
@@ -290,27 +227,28 @@
                         </Grid>
 
                         <ListBox Grid.Row="3"
-                 ItemsSource="{Binding GameListItems}"
-                 Background="Transparent"
-                 BorderThickness="0"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 ScrollViewer.CanContentScroll="True"
-                 VirtualizingPanel.IsVirtualizing="True"
-                 VirtualizingPanel.VirtualizationMode="Recycling">
+                                 ItemsSource="{Binding GameListItems}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.CanContentScroll="True"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                 Padding="0">
 
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
                                     <Setter Property="HorizontalContentAlignment"
                             Value="Stretch"/>
-                                    <Setter Property="Margin" Value="0,0,0,6"/>
+                                    <Setter Property="Margin" Value="0,0,6,6"/>
 
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="ListBoxItem">
 
-                                                <Border Background="#1C1C27"
-                                        CornerRadius="8"
-                                        Padding="12,10">
+                                                <Border Style="{StaticResource CardBorder}"
+                                                        Padding="12,10">
 
                                                     <ContentPresenter
                                         HorizontalAlignment="Stretch"/>
@@ -408,15 +346,17 @@
                             <Grid Grid.Row="2">
 
                                 <ListBox ItemsSource="{Binding HistoryItems}"
-                         Background="Transparent"
-                         BorderThickness="0"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         Padding="0">
 
                                     <ListBox.ItemContainerStyle>
                                         <Style TargetType="ListBoxItem">
-                                            <Setter Property="HorizontalContentAlignment"
-                                    Value="Stretch"/>
-                                            <Setter Property="Margin" Value="0,0,0,8"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Margin" Value="0,0,6,8"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
                                         </Style>
                                     </ListBox.ItemContainerStyle>
 
@@ -436,9 +376,9 @@
                                                     <ControlTemplate TargetType="Button">
 
                                                         <Border x:Name="HistoryBorder"
-                                                Background="{TemplateBinding Background}"
-                                                Padding="{TemplateBinding Padding}"
-                                                CornerRadius="10">
+                                                                Style="{StaticResource CardBorder}"
+                                                                Background="{TemplateBinding Background}"
+                                                                Padding="{TemplateBinding Padding}">
 
                                                             <ContentPresenter
                                                 HorizontalAlignment="Stretch"/>
@@ -589,24 +529,23 @@
                             </StackPanel>
 
                             <ListBox Grid.Row="2"
-                     ItemsSource="{Binding AchievementItems}"
-                     Background="Transparent"
-                     BorderThickness="0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                     ItemsSource="{Binding AchievementItems}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     Padding="0">
 
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
                                         <Setter Property="HorizontalContentAlignment"
                                 Value="Stretch"/>
-                                        <Setter Property="Margin" Value="0,0,0,8"/>
+                                        <Setter Property="Margin" Value="0,0,6,8"/>
 
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
 
-                                                    <Border Background="#1C1C27"
-                                            CornerRadius="10"
-                                            Padding="16">
+                                                    <Border Style="{StaticResource CardBorder}">
 
                                                         <ContentPresenter
                                             HorizontalAlignment="Stretch"/>
