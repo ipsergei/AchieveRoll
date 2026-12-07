@@ -89,5 +89,18 @@ namespace AchieveRoll.Tests
             Assert.AreEqual(1u, firstHistory[0].AppId);
             Assert.AreEqual(2u, secondHistory[0].AppId);
         }
+
+        [TestMethod]
+        public void NullHistoryEntryIsRejected()
+        {
+            string filePath = Path.Combine(_tempPath, "history-12345.json");
+
+            File.WriteAllText(filePath, "[null]");
+
+            GameHistoryService service = new(_tempPath);
+
+            Assert.ThrowsExactly<InvalidDataException>(
+                () => service.LoadHistory(12345));
+        }
     }
 }

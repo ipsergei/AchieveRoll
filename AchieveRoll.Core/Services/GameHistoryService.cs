@@ -26,7 +26,7 @@ namespace AchieveRoll.Core.Services
             List<GameHistoryEntry>? history =
                 JsonSerializer.Deserialize<List<GameHistoryEntry>>(json);
 
-            if (history == null)
+            if (history == null || history.Any(entry => entry == null))
             {
                 throw new InvalidDataException(
                     "Не удалось прочитать историю игр.");
