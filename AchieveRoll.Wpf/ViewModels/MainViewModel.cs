@@ -13,6 +13,7 @@ namespace AchieveRoll.Wpf.ViewModels
         private readonly SteamLibraryService _steamLibraryService = new();
         private readonly SteamAchievementService _steamAchievementService = new();
         private readonly GameFilterService _gameFilterService = new();
+        private readonly RandomGameService _randomGameService = new();
 
         private string _status = "Steam не подключён";
         private bool _isLoading;
@@ -20,6 +21,7 @@ namespace AchieveRoll.Wpf.ViewModels
         public string Title { get; } = "AchieveRoll";
 
         public SteamInfo? SteamInfo { get; private set; }
+        public SteamGame? SelectedGame { get; private set; }
 
         public List<SteamGame> Games { get; private set; } = new();
         public List<SteamGame> EligibleGames { get; private set; } = new();
@@ -43,12 +45,14 @@ namespace AchieveRoll.Wpf.ViewModels
         }
 
         public ICommand FindSteamCommand { get; }
+        public ICommand SelectGameCommand { get; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public MainViewModel()
         {
             FindSteamCommand = new RelayCommand(FindSteam);
+            SelectGameCommand = new RelayCommand(SelectRandomGame);
         }
 
         private async void FindSteam()
@@ -62,6 +66,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
             try
             {
+                SelectedGame = null;
                 EligibleGames = new List<SteamGame>();
                 Games = new List<SteamGame>();
                 AchievementProgress = new Dictionary<uint, SteamAchievementProgress>();
@@ -104,6 +109,31 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 _isLoading = false;
             }
+        }
+
+        private void SelectRandomGame()
+        {
+            if (_isLoading)
+            {
+                return;
+            }
+
+            if (SteamInfo == null)
+            {
+                Status = "Сначала подключите Steam.";
+                return;
+            }
+
+            SelectedGame = _randomGameService.SelectGame(EligibleGames);
+
+            if (SelectedGame == null)
+            {
+                Status = "Нет подходящих игр.";
+                return;
+            }
+
+            Status = $"Подходящих игр: {EligibleGames.Count}.\n" +
+                     $"Выбрана игра: {SelectedGame.Name}";
         }
     }
 }
