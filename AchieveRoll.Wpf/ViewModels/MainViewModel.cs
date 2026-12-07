@@ -21,6 +21,11 @@ namespace AchieveRoll.Wpf.ViewModels
             get { return _status; }
             private set
             {
+                if (_status == value)
+                {
+                    return;
+                }
+
                 _status = value;
                 PropertyChanged?.Invoke(this,
                     new PropertyChangedEventArgs(nameof(Status)));

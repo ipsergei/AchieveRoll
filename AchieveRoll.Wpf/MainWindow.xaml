@@ -4,6 +4,8 @@
         Title="{Binding Title}"
         Height="600"
         Width="960"
+        MinHeight="350"
+        MinWidth="500"
         WindowStartupLocation="CenterScreen"
         Background="#111118">
 
