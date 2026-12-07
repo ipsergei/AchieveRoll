@@ -31,7 +31,7 @@ namespace AchieveRoll.Tests
 
             List<SteamGame> result = service.FilterGames(games, progress);
 
-            Assert.AreEqual(expected, result.Count == 1);
+            Assert.AreEqual(expected ? 1 : 0, result.Count);
         }
 
         [TestMethod]
