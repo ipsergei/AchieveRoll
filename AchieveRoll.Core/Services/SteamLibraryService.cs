@@ -24,9 +24,16 @@ namespace AchieveRoll.Core.Services
                 }
             }
 
+            string[] appInfoFiles = Directory.GetFiles(appInfoPath, "appinfo_*.vdf");
+
+            if (appInfoFiles.Length == 0)
+            {
+                throw new FileNotFoundException("Файлы метаданных Steam не найдены.");
+            }
+
             Dictionary<uint, SteamGame> games = new();
 
-            foreach (string file in Directory.GetFiles(appInfoPath, "appinfo_*.vdf"))
+            foreach (string file in appInfoFiles)
             {
                 ReadAppInfoFile(file, appIds, games);
             }
