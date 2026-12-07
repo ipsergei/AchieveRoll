@@ -238,7 +238,12 @@
                         <Run Text="{Binding SelectedGameItem.ProgressText,
                                             Mode=OneWay}"/>
                                     </TextBlock>
-
+                                    
+                                    <TextBlock Text="{Binding HistoryStatus}"
+                                               Foreground="#F87171"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"/>
+                                    
                                 </StackPanel>
                             </Border>
 
@@ -361,12 +366,147 @@
                 </TabItem>
 
                 <TabItem Header="История">
-                    <Grid>
-                        <TextBlock Text="История случайных выборов"
-                                   FontSize="22"
-                                   Foreground="#9494A8"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
+                    <Grid Margin="0,20,0,0">
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Margin="0,0,0,24">
+
+                            <TextBlock Text="История случайных выборов"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       Foreground="White"/>
+
+                            <TextBlock Text="Игры, которые выпадали при случайном выборе"
+                       FontSize="14"
+                       Foreground="#9494A8"
+                       Margin="0,8,0,0"/>
+
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1"
+                   Text="{Binding HistoryStatus}"
+                   Foreground="#F87171"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,12">
+
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HistoryStatus}"
+                                     Value="">
+                                            <Setter Property="Visibility"
+                                    Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+
+                        </TextBlock>
+
+                        <Grid Grid.Row="2">
+
+                            <ListBox ItemsSource="{Binding HistoryItems}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+
+                                        <Setter Property="HorizontalContentAlignment"
+                                Value="Stretch"/>
+
+                                        <Setter Property="Margin" Value="0,0,0,8"/>
+
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+
+                                                    <Border Background="#1C1C27"
+                                            CornerRadius="10"
+                                            Padding="16">
+
+                                                        <ContentPresenter
+                                            HorizontalAlignment="Stretch"/>
+
+                                                    </Border>
+
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Text="{Binding GameName}"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding GameName}"
+                                       Margin="0,0,16,0"/>
+
+                                            <TextBlock Grid.Column="1"
+                                       Text="{Binding SelectedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}"
+                                       FontSize="13"
+                                       Foreground="#9494A8"
+                                       VerticalAlignment="Center"/>
+
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+
+                            </ListBox>
+
+                            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HistoryItems.Count}"
+                                         Value="0">
+                                                <Setter Property="Visibility"
+                                        Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+
+                                    </Style>
+                                </StackPanel.Style>
+
+                                <TextBlock Text="История пока пуста"
+                           FontSize="24"
+                           FontWeight="SemiBold"
+                           Foreground="White"
+                           TextAlignment="Center"/>
+
+                                <TextBlock Text="Выбери случайную игру, чтобы начать"
+                           FontSize="14"
+                           Foreground="#9494A8"
+                           TextAlignment="Center"
+                           Margin="0,10,0,0"/>
+
+                            </StackPanel>
+
+                        </Grid>
                     </Grid>
                 </TabItem>
 
