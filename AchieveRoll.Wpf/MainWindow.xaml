@@ -4,8 +4,8 @@
         Title="{Binding Title}"
         Height="600"
         Width="960"
-        MinHeight="350"
-        MinWidth="500"
+        MinHeight="500"
+        MinWidth="650"
         WindowStartupLocation="CenterScreen"
         Background="#111118"
         FontFamily="Segoe UI">
@@ -149,29 +149,214 @@
                        Margin="0,0,0,24"/>
 
             <TabControl Grid.Row="1"
+                        SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
                         Background="#111118"
                         BorderThickness="0"
                         Padding="0">
 
                 <TabItem Header="Случайная игра">
-                    <Grid>
-                        <StackPanel VerticalAlignment="Center"
-                                    HorizontalAlignment="Center">
+                    <Grid Margin="0,20,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                            <TextBlock Text="{Binding Status}"
-                                       FontSize="18"
-                                       Foreground="White"
-                                       TextAlignment="Center"
-                                       TextWrapping="Wrap"
-                                       MaxWidth="440"
-                                       Margin="0,0,0,24"/>
+                        <Grid Grid.Row="0" Margin="0,0,0,24">
 
-                            <Button Content="Выбрать случайную игру"
-                                    Command="{Binding SelectGameCommand}"
-                                    Style="{StaticResource PrimaryButton}"
-                                    Width="260"/>
+                            <Button Command="{Binding SelectGameCommand}"
+                    Height="90"
+                    FontSize="22">
 
-                        </StackPanel>
+                                <Button.Style>
+                                    <Style TargetType="Button"
+                           BasedOn="{StaticResource PrimaryButton}">
+
+                                        <Setter Property="Content"
+                                Value="Выбрать случайную игру"/>
+                                        <Setter Property="Visibility"
+                                Value="Collapsed"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedGame}"
+                                         Value="{x:Null}">
+                                                <Setter Property="Visibility"
+                                        Value="Visible"/>
+                                            </DataTrigger>
+
+                                            <DataTrigger Binding="{Binding GameListItems.Count}"
+                                         Value="0">
+                                                <Setter Property="IsEnabled"
+                                        Value="False"/>
+                                                <Setter Property="Content"
+                                        Value="Нет подходящих игр"/>
+                                                <Setter Property="Background"
+                                        Value="#353540"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <Border Background="#1E1B30"
+                    BorderBrush="#8B5CF6"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    MinHeight="90"
+                    Padding="16">
+
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Visible"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedGame}"
+                                         Value="{x:Null}">
+                                                <Setter Property="Visibility"
+                                        Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+
+                                <StackPanel VerticalAlignment="Center">
+
+                                    <TextBlock Text="{Binding SelectedGameItem.Name}"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="White"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"/>
+
+                                    <TextBlock FontSize="14"
+                               Foreground="#A78BFA"
+                               TextAlignment="Center"
+                               Margin="0,8,0,0">
+                        <Run Text="Достижения: "/>
+                        <Run Text="{Binding SelectedGameItem.ProgressText,
+                                            Mode=OneWay}"/>
+                                    </TextBlock>
+
+                                </StackPanel>
+                            </Border>
+
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="0,0,0,16">
+                            <TextBlock Text="Подходящие игры"
+                       Foreground="White"
+                       FontSize="22"
+                       FontWeight="SemiBold"/>
+
+                            <Border Background="#262236"
+                    CornerRadius="8"
+                    Padding="12,5"
+                    HorizontalAlignment="Right">
+
+                                <TextBlock Text="{Binding GameListItems.Count}"
+                           Foreground="#A78BFA"
+                           FontSize="14"
+                           FontWeight="SemiBold"/>
+
+                            </Border>
+                        </Grid>
+
+                        <Grid Grid.Row="2" Margin="12,0,12,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="120"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="Название игры"
+                       Foreground="#9494A8"/>
+
+                            <TextBlock Grid.Column="1"
+                       Text="Достижения"
+                       Foreground="#9494A8"
+                       HorizontalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="2"
+                       Text="Прогресс"
+                       Foreground="#9494A8"
+                       HorizontalAlignment="Center"/>
+                        </Grid>
+
+                        <ListBox Grid.Row="3"
+                 ItemsSource="{Binding GameListItems}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.CanContentScroll="True"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling">
+
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment"
+                            Value="Stretch"/>
+                                    <Setter Property="Margin" Value="0,0,0,6"/>
+
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+
+                                                <Border Background="#1C1C27"
+                                        CornerRadius="8"
+                                        Padding="12,10">
+
+                                                    <ContentPresenter
+                                        HorizontalAlignment="Stretch"/>
+
+                                                </Border>
+
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="110"/>
+                                            <ColumnDefinition Width="120"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="{Binding Name}"
+                                   Foreground="White"
+                                   FontSize="14"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Name}"
+                                   Margin="0,0,12,0"/>
+
+                                        <TextBlock Grid.Column="1"
+                                   Text="{Binding ProgressText}"
+                                   Foreground="#A78BFA"
+                                   FontSize="14"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+
+                                        <ProgressBar Grid.Column="2"
+                                     Value="{Binding ProgressPercentage,
+                                                     Mode=OneWay}"
+                                     Maximum="100"
+                                     Height="6"
+                                     Background="#353540"
+                                     Foreground="#8B5CF6"
+                                     BorderThickness="0"
+                                     VerticalAlignment="Center"
+                                     Margin="8,0"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+
+                        </ListBox>
                     </Grid>
                 </TabItem>
 

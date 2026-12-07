@@ -4,6 +4,7 @@ using System.Windows.Input;
 using AchieveRoll.Core.Models;
 using AchieveRoll.Core.Services;
 using AchieveRoll.Wpf.Commands;
+using System.Collections.ObjectModel;
 
 namespace AchieveRoll.Wpf.ViewModels
 {
@@ -18,15 +19,58 @@ namespace AchieveRoll.Wpf.ViewModels
         private string _status = "Steam не подключён";
         private bool _isLoading;
         private bool _isSteamConnected;
+        private SteamGame? _selectedGame;
+        private int _selectedTabIndex;
 
         public string Title { get; } = "AchieveRoll";
 
         public SteamInfo? SteamInfo { get; private set; }
-        public SteamGame? SelectedGame { get; private set; }
+        public SteamGame? SelectedGame
+        {
+            get { return _selectedGame; }
+            private set
+            {
+                if (_selectedGame == value)
+                {
+                    return;
+                }
+
+                _selectedGame = value;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(SelectedGame)));
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(SelectedGameItem)));
+            }
+        }
 
         public List<SteamGame> Games { get; private set; } = new();
         public List<SteamGame> EligibleGames { get; private set; } = new();
         public Dictionary<uint, SteamAchievementProgress> AchievementProgress { get; private set; } = new();
+
+        public ObservableCollection<GameListItemViewModel> GameListItems { get; } = new();
+
+        public GameListItemViewModel? SelectedGameItem =>
+            GameListItems.FirstOrDefault(item => item.Game == SelectedGame);
+
+        public int SelectedTabIndex
+        {
+            get { return _selectedTabIndex; }
+            set
+            {
+                if (_selectedTabIndex == value)
+                {
+                    return;
+                }
+
+                _selectedTabIndex = value;
+                SelectedGame = null;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(SelectedTabIndex)));
+            }
+        }
 
         public bool IsSteamConnected
         {
@@ -84,6 +128,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
             try
             {
+                GameListItems.Clear();
                 IsSteamConnected = false;
                 SelectedGame = null;
                 EligibleGames = new List<SteamGame>();
@@ -114,6 +159,16 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 EligibleGames = _gameFilterService.FilterGames(
                     Games, AchievementProgress);
+
+                foreach (SteamGame game in EligibleGames)
+                {
+                    if (AchievementProgress.TryGetValue(
+                        game.AppId, out SteamAchievementProgress? progress) &&
+                        progress != null)
+                    {
+                        GameListItems.Add(new GameListItemViewModel(game, progress));
+                    }
+                }
 
                 Status = $"Найдено игр: {Games.Count}.\n" +
                          $"Получен прогресс: {gamesWithProgress}.\n" +
