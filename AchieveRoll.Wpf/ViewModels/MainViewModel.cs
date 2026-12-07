@@ -10,11 +10,16 @@ namespace AchieveRoll.Wpf.ViewModels
     public class MainViewModel : INotifyPropertyChanged
     {
         private readonly SteamDiscoveryService _steamDiscoveryService = new();
+        private readonly SteamLibraryService _steamLibraryService = new();
+
         private string _status = "Steam не подключён";
+        private bool _isLoading;
 
         public string Title { get; } = "AchieveRoll";
 
         public SteamInfo? SteamInfo { get; private set; }
+
+        public List<SteamGame> Games { get; private set; } = new();
 
         public string Status
         {
@@ -27,6 +32,7 @@ namespace AchieveRoll.Wpf.ViewModels
                 }
 
                 _status = value;
+
                 PropertyChanged?.Invoke(this,
                     new PropertyChangedEventArgs(nameof(Status)));
             }
@@ -41,26 +47,43 @@ namespace AchieveRoll.Wpf.ViewModels
             FindSteamCommand = new RelayCommand(FindSteam);
         }
 
-        private void FindSteam()
+        private async void FindSteam()
         {
+            if (_isLoading)
+            {
+                return;
+            }
+
+            _isLoading = true;
+
             try
             {
-                SteamInfo = _steamDiscoveryService.FindSteam();
+                Games = new List<SteamGame>();
 
-                if (SteamInfo == null)
+                SteamInfo? steamInfo = _steamDiscoveryService.FindSteam();
+                SteamInfo = steamInfo;
+
+                if (steamInfo == null)
                 {
                     Status = "Запустите Steam и войдите в аккаунт.";
+                    return;
                 }
-                else
-                {
-                    Status = "Steam успешно обнаружен!";
-                }
+
+                Status = "Загрузка библиотеки Steam...";
+
+                Games = await Task.Run(() =>
+                    _steamLibraryService.LoadGames(steamInfo.InstallPath));
+
+                Status = $"Steam обнаружен! Найдено игр: {Games.Count}.";
             }
             catch (Exception exception)
             {
-                SteamInfo = null;
-                Status = "Ошибка при обнаружении Steam.";
-                Debug.WriteLine(exception.Message);
+                Status = "Ошибка при подключении к Steam или загрузке библиотеки.";
+                Debug.WriteLine(exception);
+            }
+            finally
+            {
+                _isLoading = false;
             }
         }
     }
