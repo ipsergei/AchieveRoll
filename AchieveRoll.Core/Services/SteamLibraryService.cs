@@ -59,7 +59,6 @@ namespace AchieveRoll.Core.Services
                 throw new InvalidDataException("Неизвестный формат метаданных Steam.");
             }
 
-            // Пропускаем служебные поля заголовка.
             stream.Position = 16;
 
             uint appCount = reader.ReadUInt32();
@@ -68,7 +67,6 @@ namespace AchieveRoll.Core.Services
             uint stringTableSize = reader.ReadUInt32();
             uint shardDataSize = reader.ReadUInt32();
 
-            // Пропускаем контрольные суммы.
             stream.Position += 8;
 
             long indexStart = stream.Position;
