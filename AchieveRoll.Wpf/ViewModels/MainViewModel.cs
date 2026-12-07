@@ -12,6 +12,7 @@ namespace AchieveRoll.Wpf.ViewModels
         private readonly SteamDiscoveryService _steamDiscoveryService = new();
         private readonly SteamLibraryService _steamLibraryService = new();
         private readonly SteamAchievementService _steamAchievementService = new();
+        private readonly GameFilterService _gameFilterService = new();
 
         private string _status = "Steam не подключён";
         private bool _isLoading;
@@ -21,6 +22,7 @@ namespace AchieveRoll.Wpf.ViewModels
         public SteamInfo? SteamInfo { get; private set; }
 
         public List<SteamGame> Games { get; private set; } = new();
+        public List<SteamGame> EligibleGames { get; private set; } = new();
         public Dictionary<uint, SteamAchievementProgress> AchievementProgress { get; private set; } = new();
 
         public string Status
@@ -60,6 +62,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
             try
             {
+                EligibleGames = new List<SteamGame>();
                 Games = new List<SteamGame>();
                 AchievementProgress = new Dictionary<uint, SteamAchievementProgress>();
 
@@ -85,8 +88,12 @@ namespace AchieveRoll.Wpf.ViewModels
                 int gamesWithProgress = Games.Count(game =>
                     AchievementProgress.ContainsKey(game.AppId));
 
+                EligibleGames = _gameFilterService.FilterGames(
+                    Games, AchievementProgress);
+
                 Status = $"Найдено игр: {Games.Count}.\n" +
-                         $"Получен прогресс: {gamesWithProgress}.";
+                         $"Получен прогресс: {gamesWithProgress}.\n" +
+                         $"Подходящих игр: {EligibleGames.Count}.";
             }
             catch (Exception exception)
             {
