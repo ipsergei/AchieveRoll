@@ -50,5 +50,32 @@ namespace AchieveRoll.Tests
 
             Assert.AreEqual(0, result.Count);
         }
+
+        [TestMethod]
+        public void CompletedGameIsExcludedAfterUpdate()
+        {
+            List<SteamGame> games = new()
+        {
+            new SteamGame(1, "First Game"),
+            new SteamGame(2, "Second Game")
+        };
+
+                Dictionary<uint, SteamAchievementProgress> progress = new()
+        {
+            { 1, new SteamAchievementProgress(1, 9, 10) },
+            { 2, new SteamAchievementProgress(2, 0, 20) }
+        };
+
+            GameFilterService service = new();
+
+            Assert.AreEqual(2, service.FilterGames(games, progress).Count);
+
+            progress[1] = new SteamAchievementProgress(1, 10, 10);
+
+            List<SteamGame> result = service.FilterGames(games, progress);
+
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual(2u, result[0].AppId);
+        }
     }
 }

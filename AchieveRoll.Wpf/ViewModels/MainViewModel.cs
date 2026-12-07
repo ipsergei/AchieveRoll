@@ -237,18 +237,7 @@ namespace AchieveRoll.Wpf.ViewModels
                 int gamesWithProgress = Games.Count(game =>
                     AchievementProgress.ContainsKey(game.AppId));
 
-                EligibleGames = _gameFilterService.FilterGames(
-                    Games, AchievementProgress);
-
-                foreach (SteamGame game in EligibleGames)
-                {
-                    if (AchievementProgress.TryGetValue(
-                        game.AppId, out SteamAchievementProgress? progress) &&
-                        progress != null)
-                    {
-                        GameListItems.Add(new GameListItemViewModel(game, progress));
-                    }
-                }
+                UpdateEligibleGames();
 
                 Status = $"Найдено игр: {Games.Count}.\n" +
                          $"Получен прогресс: {gamesWithProgress}.\n" +
@@ -361,11 +350,11 @@ namespace AchieveRoll.Wpf.ViewModels
                     return;
                 }
 
-                if (currentProgress.TryGetValue(
-                    game.AppId, out SteamAchievementProgress? updatedProgress))
-                {
-                    progress = updatedProgress;
-                }
+                AchievementProgress = currentProgress;
+
+                UpdateEligibleGames();
+
+                AchievementProgress.TryGetValue(game.AppId, out progress);
             }
             catch (Exception exception)
             {
@@ -527,6 +516,26 @@ namespace AchieveRoll.Wpf.ViewModels
                 }
 
                 throw;
+            }
+        }
+
+        private void UpdateEligibleGames()
+        {
+            SelectedGame = null;
+
+            EligibleGames = _gameFilterService.FilterGames(
+                Games, AchievementProgress);
+
+            GameListItems.Clear();
+
+            foreach (SteamGame game in EligibleGames)
+            {
+                if (AchievementProgress.TryGetValue(
+                    game.AppId, out SteamAchievementProgress? progress) &&
+                    progress != null)
+                {
+                    GameListItems.Add(new GameListItemViewModel(game, progress));
+                }
             }
         }
     }
