@@ -17,6 +17,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
         private string _status = "Steam не подключён";
         private bool _isLoading;
+        private bool _isSteamConnected;
 
         public string Title { get; } = "AchieveRoll";
 
@@ -26,6 +27,23 @@ namespace AchieveRoll.Wpf.ViewModels
         public List<SteamGame> Games { get; private set; } = new();
         public List<SteamGame> EligibleGames { get; private set; } = new();
         public Dictionary<uint, SteamAchievementProgress> AchievementProgress { get; private set; } = new();
+
+        public bool IsSteamConnected
+        {
+            get { return _isSteamConnected; }
+            private set
+            {
+                if (_isSteamConnected == value)
+                {
+                    return;
+                }
+
+                _isSteamConnected = value;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(IsSteamConnected)));
+            }
+        }
 
         public string Status
         {
@@ -66,6 +84,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
             try
             {
+                IsSteamConnected = false;
                 SelectedGame = null;
                 EligibleGames = new List<SteamGame>();
                 Games = new List<SteamGame>();
@@ -99,6 +118,8 @@ namespace AchieveRoll.Wpf.ViewModels
                 Status = $"Найдено игр: {Games.Count}.\n" +
                          $"Получен прогресс: {gamesWithProgress}.\n" +
                          $"Подходящих игр: {EligibleGames.Count}.";
+
+                IsSteamConnected = true;
             }
             catch (Exception exception)
             {

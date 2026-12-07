@@ -7,37 +7,21 @@
         MinHeight="350"
         MinWidth="500"
         WindowStartupLocation="CenterScreen"
-        Background="#111118">
+        Background="#111118"
+        FontFamily="Segoe UI">
 
-    <Grid>
-        <StackPanel Width="460"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
+    <Window.Resources>
 
-            <TextBlock Text="{Binding Title}"
-                       FontSize="42"
-                       FontWeight="Bold"
-                       Foreground="White"
-                       HorizontalAlignment="Center"/>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#8B5CF6"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
 
-            <TextBlock Text="{Binding Status}"
-                       FontSize="16"
-                       Foreground="#9494A8"
-                       TextAlignment="Center"
-                       TextWrapping="Wrap"
-                       Margin="0,16,0,30"/>
-
-            <Button Content="Найти Steam"
-                    Command="{Binding FindSteamCommand}"
-                    Width="220"
-                    Height="50"
-                    Background="#8B5CF6"
-                    Foreground="White"
-                    FontSize="16"
-                    FontWeight="SemiBold"
-                    Cursor="Hand">
-
-                <Button.Template>
+            <Setter Property="Template">
+                <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="ButtonBorder"
                                 Background="{TemplateBinding Background}"
@@ -45,7 +29,6 @@
 
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
-
                         </Border>
 
                         <ControlTemplate.Triggers>
@@ -62,48 +45,148 @@
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
-                </Button.Template>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-            </Button>
-            <Button Content="Выбрать случайную игру"
-        Command="{Binding SelectGameCommand}"
-        Width="260"
-        Height="50"
-        Margin="0,12,0,0"
-        Background="#8B5CF6"
-        Foreground="White"
-        FontSize="16"
-        FontWeight="SemiBold"
-        Cursor="Hand">
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#9494A8"/>
+            <Setter Property="Background" Value="#1C1C27"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="24,12"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
 
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder"
-                    Background="{TemplateBinding Background}"
-                    CornerRadius="12">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="8">
 
-                            <ContentPresenter HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
-
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
                         </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                            Property="Background"
-                            Value="#7C3AED"/>
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                            Property="Background"
-                            Value="#6D28D9"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
                     </ControlTemplate>
-                </Button.Template>
+                </Setter.Value>
+            </Setter>
 
-            </Button>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#8B5CF6"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+
+        <StackPanel Width="460"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Visible"/>
+
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSteamConnected}"
+                                     Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <TextBlock Text="{Binding Title}"
+                       FontSize="42"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"/>
+
+            <TextBlock Text="{Binding Status}"
+                       FontSize="16"
+                       Foreground="#9494A8"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0,16,0,30"/>
+
+            <Button Content="Найти Steam"
+                    Command="{Binding FindSteamCommand}"
+                    Style="{StaticResource PrimaryButton}"
+                    Width="220"/>
+
         </StackPanel>
+
+        <Grid Margin="28">
+
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSteamConnected}"
+                                     Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="{Binding Title}"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       Margin="0,0,0,24"/>
+
+            <TabControl Grid.Row="1"
+                        Background="#111118"
+                        BorderThickness="0"
+                        Padding="0">
+
+                <TabItem Header="Случайная игра">
+                    <Grid>
+                        <StackPanel VerticalAlignment="Center"
+                                    HorizontalAlignment="Center">
+
+                            <TextBlock Text="{Binding Status}"
+                                       FontSize="18"
+                                       Foreground="White"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxWidth="440"
+                                       Margin="0,0,0,24"/>
+
+                            <Button Content="Выбрать случайную игру"
+                                    Command="{Binding SelectGameCommand}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Width="260"/>
+
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="История">
+                    <Grid>
+                        <TextBlock Text="История случайных выборов"
+                                   FontSize="22"
+                                   Foreground="#9494A8"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </TabItem>
+
+            </TabControl>
+
+        </Grid>
     </Grid>
 </Window>
