@@ -8,11 +8,61 @@
         Background="#111118">
 
     <Grid>
-        <TextBlock Text="{Binding Title}"
-                   FontSize="36"
-                   FontWeight="Bold"
-                   Foreground="White"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
+        <StackPanel Width="460"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+            <TextBlock Text="{Binding Title}"
+                       FontSize="42"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"/>
+
+            <TextBlock Text="{Binding Status}"
+                       FontSize="16"
+                       Foreground="#9494A8"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0,16,0,30"/>
+
+            <Button Content="Найти Steam"
+                    Command="{Binding FindSteamCommand}"
+                    Width="220"
+                    Height="50"
+                    Background="#8B5CF6"
+                    Foreground="White"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Cursor="Hand">
+
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="12">
+
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#7C3AED"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#6D28D9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+
+            </Button>
+        </StackPanel>
     </Grid>
 </Window>
