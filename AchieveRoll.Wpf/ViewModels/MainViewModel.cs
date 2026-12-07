@@ -17,6 +17,8 @@ namespace AchieveRoll.Wpf.ViewModels
         private readonly GameFilterService _gameFilterService = new();
         private readonly RandomGameService _randomGameService = new();
         private readonly GameHistoryService _gameHistoryService = new(Path.Combine(AppContext.BaseDirectory, "data"));
+        private readonly SteamAchievementDetailsService _achievementDetailsService = new();
+        private readonly SteamAchievementCatalogService _achievementCatalogService = new();
 
         private string _status = "Steam не подключён";
         private string _historyStatus = "";
@@ -24,6 +26,10 @@ namespace AchieveRoll.Wpf.ViewModels
         private bool _isSteamConnected;
         private SteamGame? _selectedGame;
         private int _selectedTabIndex;
+        private GameHistoryEntry? _achievementPageGame;
+        private string _achievementSummary = "";
+        private string _achievementStatus = "";
+        private int _achievementLoadVersion;
 
         public string Title { get; } = "AchieveRoll";
 
@@ -54,6 +60,48 @@ namespace AchieveRoll.Wpf.ViewModels
 
         public ObservableCollection<GameListItemViewModel> GameListItems { get; } = new();
         public ObservableCollection<GameHistoryEntry> HistoryItems { get; } = new();
+        public ObservableCollection<SteamAchievement> AchievementItems { get; } = new();
+
+        public GameHistoryEntry? AchievementPageGame
+        {
+            get { return _achievementPageGame; }
+            private set
+            {
+                _achievementPageGame = value;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(AchievementPageGame)));
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(IsAchievementPageOpen)));
+            }
+        }
+
+        public bool IsAchievementPageOpen => AchievementPageGame != null;
+
+        public string AchievementSummary
+        {
+            get { return _achievementSummary; }
+            private set
+            {
+                _achievementSummary = value;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(AchievementSummary)));
+            }
+        }
+
+        public string AchievementStatus
+        {
+            get { return _achievementStatus; }
+            private set
+            {
+                _achievementStatus = value;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(AchievementStatus)));
+            }
+        }
 
         public string HistoryStatus
         {
@@ -87,6 +135,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 _selectedTabIndex = value;
                 SelectedGame = null;
+                CloseAchievementPage();
 
                 PropertyChanged?.Invoke(this,
                     new PropertyChangedEventArgs(nameof(SelectedTabIndex)));
@@ -129,6 +178,10 @@ namespace AchieveRoll.Wpf.ViewModels
 
         public ICommand FindSteamCommand { get; }
         public ICommand SelectGameCommand { get; }
+        public ICommand OpenAchievementsCommand { get; }
+        public ICommand BackToHistoryCommand { get; }
+        public ICommand RefreshAchievementsCommand { get; }
+        public ICommand OpenGuidesCommand { get; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -136,6 +189,10 @@ namespace AchieveRoll.Wpf.ViewModels
         {
             FindSteamCommand = new RelayCommand(FindSteam);
             SelectGameCommand = new RelayCommand(SelectRandomGame);
+            OpenAchievementsCommand = new ParameterizedRelayCommand<GameHistoryEntry>(OpenAchievements);
+            BackToHistoryCommand = new RelayCommand(CloseAchievementPage);
+            RefreshAchievementsCommand = new RelayCommand(RefreshAchievements);
+            OpenGuidesCommand = new RelayCommand(OpenGuides);
         }
 
         private async void FindSteam()
@@ -180,18 +237,7 @@ namespace AchieveRoll.Wpf.ViewModels
                 int gamesWithProgress = Games.Count(game =>
                     AchievementProgress.ContainsKey(game.AppId));
 
-                EligibleGames = _gameFilterService.FilterGames(
-                    Games, AchievementProgress);
-
-                foreach (SteamGame game in EligibleGames)
-                {
-                    if (AchievementProgress.TryGetValue(
-                        game.AppId, out SteamAchievementProgress? progress) &&
-                        progress != null)
-                    {
-                        GameListItems.Add(new GameListItemViewModel(game, progress));
-                    }
-                }
+                UpdateEligibleGames();
 
                 Status = $"Найдено игр: {Games.Count}.\n" +
                          $"Получен прогресс: {gamesWithProgress}.\n" +
@@ -270,6 +316,226 @@ namespace AchieveRoll.Wpf.ViewModels
             foreach (GameHistoryEntry entry in history)
             {
                 HistoryItems.Add(entry);
+            }
+        }
+
+        private async void OpenAchievements(GameHistoryEntry game)
+        {
+            SteamInfo? steamInfo = SteamInfo;
+
+            if (steamInfo == null || !IsSteamConnected)
+            {
+                return;
+            }
+
+            int loadVersion = ++_achievementLoadVersion;
+
+            AchievementPageGame = game;
+            AchievementItems.Clear();
+
+            AchievementStatus = "Загрузка достижений...";
+            AchievementSummary = "Прогресс неизвестен";
+
+            AchievementProgress.TryGetValue(
+                game.AppId, out SteamAchievementProgress? progress);
+
+            try
+            {
+                Dictionary<uint, SteamAchievementProgress> currentProgress =
+                    await Task.Run(() =>
+                        _steamAchievementService.LoadProgress(steamInfo));
+
+                if (loadVersion != _achievementLoadVersion)
+                {
+                    return;
+                }
+
+                AchievementProgress = currentProgress;
+
+                UpdateEligibleGames();
+
+                AchievementProgress.TryGetValue(game.AppId, out progress);
+            }
+            catch (Exception exception)
+            {
+                Debug.WriteLine(exception);
+            }
+
+            if (loadVersion != _achievementLoadVersion)
+            {
+                return;
+            }
+
+            if (progress != null)
+            {
+                AchievementSummary = $"Получено: {progress.Unlocked}/{progress.Total}";
+            }
+
+            try
+            {
+                List<SteamAchievement>? achievements = await LoadAchievementListAsync(steamInfo, game.AppId, progress);
+
+                if (loadVersion != _achievementLoadVersion)
+                {
+                    return;
+                }
+
+                if (achievements == null || achievements.Count == 0)
+                {
+                    AchievementStatus =
+                        "Подробные данные отсутствуют в кеше. " +
+                        "Откройте список достижений игры в Steam и повторите загрузку.";
+
+                    return;
+                }
+
+                foreach (SteamAchievement achievement in achievements)
+                {
+                    AchievementItems.Add(achievement);
+                }
+
+                int unknown = achievements.Count(
+                    achievement => achievement.IsUnlocked == null);
+
+                AchievementStatus =
+                    $"Загружено достижений: {achievements.Count}. " +
+                    $"Неизвестных статусов: {unknown}.";
+
+                if (progress != null && achievements.Count != progress.Total)
+                {
+                    AchievementStatus += " Список достижений может быть неполным.";
+                }
+            }
+            catch (Exception exception)
+            {
+                if (loadVersion == _achievementLoadVersion)
+                {
+                    AchievementStatus = "Не удалось загрузить достижения.";
+                }
+
+                Debug.WriteLine(exception);
+            }
+        }
+
+        private void CloseAchievementPage()
+        {
+            _achievementLoadVersion++;
+
+            AchievementPageGame = null;
+            AchievementItems.Clear();
+            AchievementSummary = "";
+            AchievementStatus = "";
+        }
+
+        private void RefreshAchievements()
+        {
+            if (AchievementPageGame != null)
+            {
+                OpenAchievements(AchievementPageGame);
+            }
+        }
+
+        private void OpenGuides()
+        {
+            if (AchievementPageGame == null)
+            {
+                return;
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = $"https://steamcommunity.com/app/{AchievementPageGame.AppId}/guides/",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception exception)
+            {
+                AchievementStatus = "Не удалось открыть руководства Steam.";
+                Debug.WriteLine(exception);
+            }
+        }
+
+        private async Task<List<SteamAchievement>?> LoadAchievementListAsync(
+            SteamInfo steamInfo,
+            uint appId,
+            SteamAchievementProgress? progress)
+        {
+            List<SteamAchievement>? localAchievements = null;
+
+            try
+            {
+                localAchievements = await Task.Run(() =>
+                    _achievementDetailsService.LoadAchievements(steamInfo, appId));
+            }
+            catch (Exception exception)
+            {
+                Debug.WriteLine(exception);
+            }
+
+            if (localAchievements != null &&
+                localAchievements.Count > 0 &&
+                (progress == null || localAchievements.Count == progress.Total))
+            {
+                return localAchievements;
+            }
+
+            try
+            {
+                List<SteamAchievement> catalog =
+                    await _achievementCatalogService.LoadAchievementsAsync(appId);
+
+                if (catalog.Count == 0)
+                {
+                    return localAchievements;
+                }
+
+                Dictionary<string, bool?> statuses = new();
+
+                try
+                {
+                    statuses = await Task.Run(() =>
+                        _achievementDetailsService.LoadCachedStatuses(steamInfo, appId));
+                }
+                catch (Exception exception)
+                {
+                    Debug.WriteLine(exception);
+                }
+
+                return _achievementCatalogService.ApplyProgress(
+                    catalog, statuses, progress);
+            }
+            catch (Exception exception)
+            {
+                Debug.WriteLine(exception);
+
+                if (localAchievements != null && localAchievements.Count > 0)
+                {
+                    return localAchievements;
+                }
+
+                throw;
+            }
+        }
+
+        private void UpdateEligibleGames()
+        {
+            SelectedGame = null;
+
+            EligibleGames = _gameFilterService.FilterGames(
+                Games, AchievementProgress);
+
+            GameListItems.Clear();
+
+            foreach (SteamGame game in EligibleGames)
+            {
+                if (AchievementProgress.TryGetValue(
+                    game.AppId, out SteamAchievementProgress? progress) &&
+                    progress != null)
+                {
+                    GameListItems.Add(new GameListItemViewModel(game, progress));
+                }
             }
         }
     }
