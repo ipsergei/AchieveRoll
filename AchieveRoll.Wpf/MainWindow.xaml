@@ -10,7 +10,6 @@
         WindowStartupLocation="CenterScreen"
         Background="#111118"
         FontFamily="Segoe UI">
-
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -22,11 +21,9 @@
     </Window.Resources>
 
     <Grid>
-
         <StackPanel Width="460"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
-
             <StackPanel.Style>
                 <Style TargetType="StackPanel">
                     <Setter Property="Visibility" Value="Visible"/>
@@ -57,13 +54,11 @@
                     Command="{Binding FindSteamCommand}"
                     Style="{StaticResource PrimaryButton}"
                     Width="220"/>
-
         </StackPanel>
 
         <Grid Margin="28"
               MaxWidth="1400"
               HorizontalAlignment="Stretch">
-
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -93,7 +88,6 @@
                         Background="#111118"
                         BorderThickness="0"
                         Padding="0">
-
                 <TabItem Header="Случайная игра">
                     <Grid Margin="0,20,0,0">
                         <Grid.RowDefinitions>
@@ -104,15 +98,12 @@
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0" Margin="0,0,0,24">
-
                             <Button Command="{Binding SelectGameCommand}"
                                     Height="90"
                                     FontSize="22">
-
                                 <Button.Style>
                                     <Style TargetType="Button"
                                            BasedOn="{StaticResource PrimaryButton}">
-
                                         <Setter Property="Content"
                                                 Value="Выбрать случайную игру"/>
                                         <Setter Property="Visibility"
@@ -124,6 +115,7 @@
                                                 <Setter Property="Visibility"
                                                         Value="Visible"/>
                                             </DataTrigger>
+
                                             <DataTrigger Binding="{Binding IsRolling}" Value="True">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                             </DataTrigger>
@@ -138,7 +130,6 @@
                                                         Value="#353540"/>
                                             </DataTrigger>
                                         </Style.Triggers>
-
                                     </Style>
                                 </Button.Style>
                             </Button>
@@ -149,7 +140,6 @@
                                     CornerRadius="12"
                                     Height="90"
                                     Padding="16">
-
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -163,7 +153,6 @@
                                 </Border.Style>
 
                                 <StackPanel VerticalAlignment="Center">
-
                                     <TextBlock Text="Выбираем игру..."
                                                Foreground="#A78BFA"
                                                FontSize="13"
@@ -176,7 +165,6 @@
                                                TextAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
                                                Margin="0,6,0,0"/>
-
                                 </StackPanel>
                             </Border>
 
@@ -188,7 +176,6 @@
                                     Padding="16"
                                     Cursor="Hand"
                                     ToolTip="Нажмите, чтобы выбрать другую игру">
-
                                 <Button.Style>
                                     <Style TargetType="Button">
                                         <Setter Property="Visibility" Value="Visible"/>
@@ -215,10 +202,8 @@
                                                 BorderThickness="{TemplateBinding BorderThickness}"
                                                 Padding="{TemplateBinding Padding}"
                                                 CornerRadius="12">
-
                                             <ContentPresenter HorizontalAlignment="Center"
                                                               VerticalAlignment="Center"/>
-
                                         </Border>
 
                                         <ControlTemplate.Triggers>
@@ -234,13 +219,11 @@
                                                         Value="#C4B5FD"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
-
                                     </ControlTemplate>
                                 </Button.Template>
 
                                 <Grid HorizontalAlignment="Center"
                                       VerticalAlignment="Center">
-                                    
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="200"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -250,7 +233,6 @@
                                             Height="92"
                                             Background="#262236"
                                             CornerRadius="8">
-
                                         <Grid>
                                             <TextBlock Text="Нет обложки"
                                                        FontSize="13"
@@ -261,7 +243,7 @@
                                             <Image Stretch="UniformToFill">
                                                 <Image.Source>
                                                     <MultiBinding Converter="{StaticResource GameCoverConverter}"
-                                                            Mode="OneWay">
+                                                                  Mode="OneWay">
                                                         <Binding Path="SteamInfo.InstallPath"/>
                                                         <Binding Path="SelectedGame.AppId"/>
                                                     </MultiBinding>
@@ -274,36 +256,32 @@
                                                 VerticalAlignment="Center"
                                                 Margin="20,0,0,0"
                                                 MaxWidth="400">
-
                                         <TextBlock Text="{Binding SelectedGameItem.Name}"
-                                               FontSize="24"
-                                               FontWeight="Bold"
-                                               Foreground="White"
-                                               TextAlignment="Left"
-                                               TextWrapping="Wrap"/>
+                                                   FontSize="24"
+                                                   FontWeight="Bold"
+                                                   Foreground="White"
+                                                   TextAlignment="Left"
+                                                   TextWrapping="Wrap"/>
 
                                         <TextBlock FontSize="14"
                                                    Foreground="#A78BFA"
                                                    TextAlignment="Left"
                                                    Margin="0,8,0,0">
-                                        <Run Text="Достижения: "/>
-                                        <Run Text="{Binding SelectedGameItem.ProgressText,
-                                            Mode=OneWay}"/>
+                                            <Run Text="Достижения: "/>
+                                            <Run Text="{Binding SelectedGameItem.ProgressText,
+                                                                Mode=OneWay}"/>
                                         </TextBlock>
 
                                         <TextBlock Text="{Binding HistoryStatus}"
-                                               Foreground="#F87171"
-                                               TextAlignment="Left"
-                                               TextWrapping="Wrap"/>
-
+                                                   Foreground="#F87171"
+                                                   TextAlignment="Left"
+                                                   TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
-
                         </Grid>
 
                         <StackPanel Grid.Row="1" Margin="0,0,0,16">
-
                             <Grid Margin="0,0,0,14">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -314,7 +292,6 @@
                                 <TextBlock FontSize="22"
                                            FontWeight="SemiBold"
                                            Foreground="White">
-
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="Подходящие игры"/>
@@ -327,7 +304,6 @@
                                             </Style.Triggers>
                                         </Style>
                                     </TextBlock.Style>
-
                                 </TextBlock>
 
                                 <Border Grid.Column="1"
@@ -335,11 +311,9 @@
                                         CornerRadius="8"
                                         Padding="12,5"
                                         Margin="12,0,0,0">
-
                                     <TextBlock Foreground="#A78BFA"
                                                FontSize="14"
                                                FontWeight="SemiBold">
-
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Text"
@@ -354,7 +328,6 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>
-
                                     </TextBlock>
                                 </Border>
 
@@ -364,7 +337,6 @@
                                           Style="{StaticResource DarkCheckBox}"
                                           HorizontalAlignment="Right"
                                           VerticalAlignment="Center"/>
-
                             </Grid>
 
                             <Grid>
@@ -379,14 +351,12 @@
                                         CornerRadius="8"
                                         Height="38"
                                         Margin="0,0,12,0">
-
                                     <Grid>
                                         <TextBlock Text="Поиск по названию..."
                                                    Foreground="#9494A8"
                                                    Margin="12,0"
                                                    VerticalAlignment="Center"
                                                    IsHitTestVisible="False">
-
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility"
@@ -401,7 +371,6 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
-
                                         </TextBlock>
 
                                         <TextBox Text="{Binding GameSearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -417,15 +386,13 @@
 
                                 <ComboBox Grid.Column="1"
                                           Style="{StaticResource DarkComboBox}"
-                                          SelectedIndex="{Binding GameSortIndex}">          
-
+                                          SelectedIndex="{Binding GameSortIndex}">
                                     <ComboBoxItem Content="По названию (А–Я)"/>
                                     <ComboBoxItem Content="По названию (Я–А)"/>
                                     <ComboBoxItem Content="Высокий прогресс"/>
                                     <ComboBoxItem Content="Низкий прогресс"/>
                                     <ComboBoxItem Content="Меньше оставшихся достижений"/>
                                     <ComboBoxItem Content="Больше оставшихся достижений"/>
-
                                 </ComboBox>
                             </Grid>
 
@@ -433,7 +400,6 @@
                                        Foreground="#F87171"
                                        TextWrapping="Wrap"
                                        Margin="0,10,0,0">
-
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Visible"/>
@@ -446,9 +412,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
-
                             </TextBlock>
-
                         </StackPanel>
 
                         <Grid Grid.Row="2" Margin="0,0,37,10">
@@ -460,17 +424,17 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Text="Название игры"
-                       Foreground="#9494A8"/>
+                                       Foreground="#9494A8"/>
 
                             <TextBlock Grid.Column="1"
-                       Text="Достижения"
-                       Foreground="#9494A8"
-                       HorizontalAlignment="Center"/>
+                                       Text="Достижения"
+                                       Foreground="#9494A8"
+                                       HorizontalAlignment="Center"/>
 
                             <TextBlock Grid.Column="2"
-                       Text="Прогресс"
-                       Foreground="#9494A8"
-                       HorizontalAlignment="Center"/>
+                                       Text="Прогресс"
+                                       Foreground="#9494A8"
+                                       HorizontalAlignment="Center"/>
                         </Grid>
 
                         <ListBox Grid.Row="3"
@@ -483,25 +447,19 @@
                                  VirtualizingPanel.VirtualizationMode="Recycling"
                                  ScrollViewer.VerticalScrollBarVisibility="Visible"
                                  Padding="0">
-
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
                                     <Setter Property="HorizontalContentAlignment"
-                            Value="Stretch"/>
+                                            Value="Stretch"/>
                                     <Setter Property="Margin" Value="0,0,6,6"/>
 
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="ListBoxItem">
-
                                                 <Border Style="{StaticResource CardBorder}"
                                                         Padding="12,6">
-
-                                                    <ContentPresenter
-                                        HorizontalAlignment="Stretch"/>
-
+                                                    <ContentPresenter HorizontalAlignment="Stretch"/>
                                                 </Border>
-
                                             </ControlTemplate>
                                         </Setter.Value>
                                     </Setter>
@@ -528,7 +486,6 @@
                                                     Height="46"
                                                     Background="#262236"
                                                     CornerRadius="6">
-
                                                 <Grid>
                                                     <TextBlock Text="Нет обложки"
                                                                FontSize="11"
@@ -539,9 +496,9 @@
                                                     <Image Stretch="UniformToFill">
                                                         <Image.Source>
                                                             <MultiBinding Converter="{StaticResource GameCoverConverter}"
-                                                                Mode="OneWay">
+                                                                          Mode="OneWay">
                                                                 <Binding Path="DataContext.SteamInfo.InstallPath"
-                                                                    RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                                         RelativeSource="{RelativeSource AncestorType=Window}"/>
                                                                 <Binding Path="Game.AppId"/>
                                                             </MultiBinding>
                                                         </Image.Source>
@@ -560,11 +517,11 @@
                                         </Grid>
 
                                         <TextBlock Grid.Column="1"
-                                   Text="{Binding ProgressText}"
-                                   Foreground="#A78BFA"
-                                   FontSize="14"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
+                                                   Text="{Binding ProgressText}"
+                                                   Foreground="#A78BFA"
+                                                   FontSize="14"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
 
                                         <ProgressBar Grid.Column="2"
                                                      Value="{Binding ProgressPercentage,
@@ -579,17 +536,15 @@
 
                                         <Button Grid.Column="3"
                                                 Command="{Binding DataContext.ToggleGameExclusionCommand,
-                                                          RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  RelativeSource={RelativeSource AncestorType=Window}}"
                                                 CommandParameter="{Binding}"
                                                 Height="34"
                                                 FontSize="12"
                                                 Margin="8,0,0,0"
                                                 VerticalAlignment="Center">
-
                                             <Button.Style>
                                                 <Style TargetType="Button"
                                                        BasedOn="{StaticResource PrimaryButton}">
-
                                                     <Setter Property="Content" Value="Исключить"/>
                                                     <Setter Property="Background" Value="#302940"/>
 
@@ -605,28 +560,24 @@
                                                             <Setter Property="IsEnabled" Value="False"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
-
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-
                                     </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
-
                         </ListBox>
                     </Grid>
                 </TabItem>
 
                 <TabItem Header="История">
                     <Grid Margin="0,20,0,0">
-
                         <Grid>
                             <Grid.Style>
                                 <Style TargetType="Grid">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsAchievementPageOpen}"
-                                     Value="True">
+                                                     Value="True">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -640,7 +591,6 @@
                             </Grid.RowDefinitions>
 
                             <Grid Grid.Row="0" Margin="0,0,0,24">
-
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
@@ -671,11 +621,9 @@
                                         Width="170"
                                         Margin="16,0,0,0"
                                         VerticalAlignment="Center">
-
                                     <Button.Style>
                                         <Style TargetType="Button"
                                                BasedOn="{StaticResource PrimaryButton}">
-
                                             <Setter Property="Background" Value="#302940"/>
 
                                             <Style.Triggers>
@@ -684,7 +632,6 @@
                                                     <Setter Property="IsEnabled" Value="False"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
-
                                         </Style>
                                     </Button.Style>
                                 </Button>
@@ -697,14 +644,12 @@
                                         CornerRadius="8"
                                         Height="38"
                                         Margin="0,16,0,0">
-
                                     <Grid>
                                         <TextBlock Text="Поиск по истории..."
                                                    Foreground="#9494A8"
                                                    Margin="12,0"
                                                    VerticalAlignment="Center"
                                                    IsHitTestVisible="False">
-
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility"
@@ -719,7 +664,6 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
-
                                         </TextBlock>
 
                                         <TextBox Text="{Binding HistorySearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -732,7 +676,6 @@
                                                  VerticalContentAlignment="Center"/>
                                     </Grid>
                                 </Border>
-
                             </Grid>
 
                             <TextBlock Grid.Row="1"
@@ -741,13 +684,11 @@
                                        TextWrapping="Wrap"/>
 
                             <Grid Grid.Row="2">
-
                                 <ListBox ItemsSource="{Binding HistoryListView}"
                                          Background="Transparent"
                                          BorderThickness="0"
                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                          Padding="0">
-
                                     <ListBox.ItemContainerStyle>
                                         <Style TargetType="ListBoxItem">
                                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -759,7 +700,6 @@
 
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
@@ -767,38 +707,32 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <Button Command="{Binding DataContext.OpenAchievementsCommand,
-                                              RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                                CommandParameter="{Binding}"
-                                                Background="#1C1C27"
-                                                Foreground="White"
-                                                Cursor="Hand"
-                                                Padding="12,6"
-                                                HorizontalContentAlignment="Stretch">
+                                                                          RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="#1C1C27"
+                                                        Foreground="White"
+                                                        Cursor="Hand"
+                                                        Padding="12,6"
+                                                        HorizontalContentAlignment="Stretch">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="HistoryBorder"
+                                                                    Style="{StaticResource CardBorder}"
+                                                                    Background="{TemplateBinding Background}"
+                                                                    Padding="{TemplateBinding Padding}">
+                                                                <ContentPresenter HorizontalAlignment="Stretch"/>
+                                                            </Border>
 
-                                                <Button.Template>
-                                                    <ControlTemplate TargetType="Button">
-
-                                                        <Border x:Name="HistoryBorder"
-                                                                Style="{StaticResource CardBorder}"
-                                                                Background="{TemplateBinding Background}"
-                                                                Padding="{TemplateBinding Padding}">
-
-                                                            <ContentPresenter
-                                                HorizontalAlignment="Stretch"/>
-
-                                                        </Border>
-
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver"
-                                                     Value="True">
-                                                                <Setter TargetName="HistoryBorder"
-                                                        Property="Background"
-                                                        Value="#302747"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-
-                                                    </ControlTemplate>
-                                                </Button.Template>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver"
+                                                                         Value="True">
+                                                                    <Setter TargetName="HistoryBorder"
+                                                                            Property="Background"
+                                                                            Value="#302747"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
 
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
@@ -813,22 +747,22 @@
                                                             </Grid.ColumnDefinitions>
 
                                                             <Border Width="120"
-                                                                Height="56"
-                                                                Background="#262236"
-                                                                CornerRadius="6">
+                                                                    Height="56"
+                                                                    Background="#262236"
+                                                                    CornerRadius="6">
                                                                 <Grid>
                                                                     <TextBlock Text="Нет обложки"
-                                                                           FontSize="11"
-                                                                           Foreground="#9494A8"
-                                                                           HorizontalAlignment="Center"
-                                                                           VerticalAlignment="Center"/>
+                                                                               FontSize="11"
+                                                                               Foreground="#9494A8"
+                                                                               HorizontalAlignment="Center"
+                                                                               VerticalAlignment="Center"/>
 
                                                                     <Image Stretch="UniformToFill">
                                                                         <Image.Source>
                                                                             <MultiBinding Converter="{StaticResource GameCoverConverter}"
-                                                                                Mode="OneWay">
+                                                                                          Mode="OneWay">
                                                                                 <Binding Path="DataContext.SteamInfo.InstallPath"
-                                                                                RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                                                         RelativeSource="{RelativeSource AncestorType=Window}"/>
                                                                                 <Binding Path="AppId"/>
                                                                             </MultiBinding>
                                                                         </Image.Source>
@@ -837,29 +771,28 @@
                                                             </Border>
 
                                                             <TextBlock Grid.Column="1"
-                                                                   Text="{Binding GameName}"
-                                                                   FontSize="16"
-                                                                   FontWeight="SemiBold"
-                                                                   Foreground="White"
-                                                                   VerticalAlignment="Center"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   ToolTip="{Binding GameName}"
-                                                                   Margin="12,0,0,0"/>
+                                                                       Text="{Binding GameName}"
+                                                                       FontSize="16"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="White"
+                                                                       VerticalAlignment="Center"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding GameName}"
+                                                                       Margin="12,0,0,0"/>
                                                         </Grid>
 
                                                         <TextBlock Grid.Column="1"
-                                               Text="{Binding SelectedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}"
-                                               Foreground="#9494A8"
-                                               FontSize="13"
-                                               VerticalAlignment="Center"/>
-
+                                                                   Text="{Binding SelectedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}"
+                                                                   Foreground="#9494A8"
+                                                                   FontSize="13"
+                                                                   VerticalAlignment="Center"/>
                                                     </Grid>
                                                 </Button>
 
                                                 <Button Grid.Column="1"
                                                         Content="Удалить"
                                                         Command="{Binding DataContext.RemoveHistoryGameCommand,
-                                                                  RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                          RelativeSource={RelativeSource AncestorType=Window}}"
                                                         CommandParameter="{Binding}"
                                                         Style="{StaticResource PrimaryButton}"
                                                         Background="#302940"
@@ -868,25 +801,22 @@
                                                         FontSize="12"
                                                         Margin="8,0,0,0"
                                                         VerticalAlignment="Center"/>
-
                                             </Grid>
-
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
 
                                 <StackPanel HorizontalAlignment="Center"
-                            VerticalAlignment="Center">
-
+                                            VerticalAlignment="Center">
                                     <StackPanel.Style>
                                         <Style TargetType="StackPanel">
                                             <Setter Property="Visibility" Value="Collapsed"/>
 
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding HistoryItems.Count}"
-                                             Value="0">
+                                                             Value="0">
                                                     <Setter Property="Visibility"
-                                            Value="Visible"/>
+                                                            Value="Visible"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -903,9 +833,7 @@
                                                Foreground="#9494A8"
                                                TextAlignment="Center"
                                                Margin="0,10,0,0"/>
-
                                 </StackPanel>
-
                             </Grid>
                         </Grid>
 
@@ -916,7 +844,7 @@
 
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsAchievementPageOpen}"
-                                     Value="True">
+                                                     Value="True">
                                             <Setter Property="Visibility" Value="Visible"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -930,7 +858,6 @@
                             </Grid.RowDefinitions>
 
                             <DockPanel Margin="0,0,0,20">
-
                                 <Button Content="Назад"
                                         Command="{Binding BackToHistoryCommand}"
                                         Style="{StaticResource PrimaryButton}"
@@ -939,8 +866,7 @@
                                         DockPanel.Dock="Left"/>
 
                                 <StackPanel Orientation="Horizontal"
-                            HorizontalAlignment="Right">
-
+                                            HorizontalAlignment="Right">
                                     <Button Content="Открыть в Steam"
                                             Command="{Binding OpenSteamGameCommand}"
                                             Style="{StaticResource PrimaryButton}"
@@ -956,22 +882,19 @@
                                             Margin="0,0,10,0"/>
 
                                     <Button Content="Руководства Steam"
-                            Command="{Binding OpenGuidesCommand}"
-                            Style="{StaticResource PrimaryButton}"
-                            Width="180"
-                            Height="40"/>
-
+                                            Command="{Binding OpenGuidesCommand}"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Width="180"
+                                            Height="40"/>
                                 </StackPanel>
-
                             </DockPanel>
 
                             <StackPanel Grid.Row="1" Margin="0,0,0,20">
-
                                 <TextBlock Text="{Binding AchievementPageGame.GameName}"
-                           FontSize="26"
-                           FontWeight="Bold"
-                           Foreground="White"
-                           TextWrapping="Wrap"/>
+                                           FontSize="26"
+                                           FontWeight="Bold"
+                                           Foreground="White"
+                                           TextWrapping="Wrap"/>
 
                                 <TextBlock Text="{Binding AchievementSummary}"
                                            Foreground="#A78BFA"
@@ -989,14 +912,11 @@
                                           Width="240"
                                           HorizontalAlignment="Right"
                                           Margin="0,12,0,0">
-
                                     <ComboBoxItem Content="Все достижения"/>
                                     <ComboBoxItem Content="Полученные"/>
                                     <ComboBoxItem Content="Не полученные"/>
                                     <ComboBoxItem Content="Неизвестный статус"/>
-
                                 </ComboBox>
-
                             </StackPanel>
 
                             <ListBox Grid.Row="2"
@@ -1005,25 +925,19 @@
                                      BorderThickness="0"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      Padding="0">
-
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
                                         <Setter Property="HorizontalContentAlignment"
-                                Value="Stretch"/>
+                                                Value="Stretch"/>
                                         <Setter Property="Margin" Value="0,0,6,8"/>
 
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
-
                                                     <Border Style="{StaticResource CardBorder}"
                                                             Padding="12,10">
-
-                                                        <ContentPresenter
-                                            HorizontalAlignment="Stretch"/>
-
+                                                        <ContentPresenter HorizontalAlignment="Stretch"/>
                                                     </Border>
-
                                                 </ControlTemplate>
                                             </Setter.Value>
                                         </Setter>
@@ -1033,7 +947,6 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <Grid>
-
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="64"/>
                                                 <ColumnDefinition Width="*"/>
@@ -1047,15 +960,13 @@
                                                     CornerRadius="6"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center">
-
                                                 <Image Source="{Binding DisplayIconUrl, Mode=OneWay}"
                                                        Stretch="Uniform"/>
                                             </Border>
 
                                             <StackPanel Grid.Column="1"
                                                         Margin="0,0,16,0"
-                                                        VerticalAlignment="Center">             
-
+                                                        VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Name}"
                                                            FontSize="16"
                                                            FontWeight="SemiBold"
@@ -1067,59 +978,47 @@
                                                            Foreground="#9494A8"
                                                            TextWrapping="Wrap"
                                                            Margin="0,6,0,0"/>
-
                                             </StackPanel>
 
                                             <TextBlock Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        HorizontalAlignment="Center"
                                                        FontWeight="SemiBold">
-
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Text"
-                                                Value="Неизвестно"/>
+                                                                Value="Неизвестно"/>
                                                         <Setter Property="Foreground"
-                                                Value="#9494A8"/>
+                                                                Value="#9494A8"/>
 
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsUnlocked}"
-                                                         Value="True">
-
+                                                                         Value="True">
                                                                 <Setter Property="Text"
-                                                        Value="Получено"/>
+                                                                        Value="Получено"/>
                                                                 <Setter Property="Foreground"
-                                                        Value="#4ADE80"/>
-
+                                                                        Value="#4ADE80"/>
                                                             </DataTrigger>
 
                                                             <DataTrigger Binding="{Binding IsUnlocked}"
-                                                         Value="False">
-
+                                                                         Value="False">
                                                                 <Setter Property="Text"
-                                                        Value="Не получено"/>
+                                                                        Value="Не получено"/>
                                                                 <Setter Property="Foreground"
-                                                        Value="#F87171"/>
-
+                                                                        Value="#F87171"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </TextBlock.Style>
-
                                             </TextBlock>
-
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
-
                             </ListBox>
                         </Grid>
-
                     </Grid>
                 </TabItem>
-
             </TabControl>
-
         </Grid>
     </Grid>
 </Window>

@@ -1,13 +1,13 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using AchieveRoll.Core.Models;
 using AchieveRoll.Core.Services;
 using AchieveRoll.Wpf.Commands;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Windows.Data;
-using System.Windows;
 
 namespace AchieveRoll.Wpf.ViewModels
 {
@@ -18,11 +18,13 @@ namespace AchieveRoll.Wpf.ViewModels
         private readonly SteamAchievementService _steamAchievementService = new();
         private readonly GameFilterService _gameFilterService = new();
         private readonly RandomGameService _randomGameService = new();
-        private readonly GameHistoryService _gameHistoryService = new(Path.Combine(AppContext.BaseDirectory, "data"));
+        private readonly GameHistoryService _gameHistoryService =
+            new(Path.Combine(AppContext.BaseDirectory, "data"));
         private readonly SteamAchievementDetailsService _achievementDetailsService = new();
         private readonly SteamAchievementCatalogService _achievementCatalogService = new();
         private readonly SteamAchievementBinaryService _achievementBinaryService = new();
-        private readonly GameExclusionService _gameExclusionService = new(Path.Combine(AppContext.BaseDirectory, "data"));
+        private readonly GameExclusionService _gameExclusionService =
+            new(Path.Combine(AppContext.BaseDirectory, "data"));
 
         private string _status = "Steam не подключён";
         private string _historyStatus = "";
@@ -48,6 +50,7 @@ namespace AchieveRoll.Wpf.ViewModels
         public string Title { get; } = "AchieveRoll";
 
         public SteamInfo? SteamInfo { get; private set; }
+
         public bool IsRolling
         {
             get { return _isRolling; }
@@ -55,7 +58,8 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 _isRolling = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(IsRolling)));
             }
         }
@@ -67,7 +71,8 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 _rollPreviewName = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(RollPreviewName)));
             }
         }
@@ -84,10 +89,12 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 _selectedGame = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(SelectedGame)));
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(SelectedGameItem)));
             }
         }
@@ -101,8 +108,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
         public int EligibleGameCount => EligibleGames.Count;
 
-        public int ExcludedGameCount =>
-            GameListItems.Count - EligibleGames.Count;
+        public int ExcludedGameCount => GameListItems.Count - EligibleGames.Count;
 
         public bool ShowExcludedGames
         {
@@ -113,7 +119,8 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 GameListView.Refresh();
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(ShowExcludedGames)));
             }
         }
@@ -127,7 +134,8 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 GameListView.Refresh();
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(GameSearchText)));
             }
         }
@@ -146,13 +154,13 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 ApplyGameSorting();
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(GameSortIndex)));
             }
         }
 
         public ObservableCollection<GameHistoryEntry> HistoryItems { get; } = new();
-
         public ICollectionView HistoryListView { get; }
 
         public string HistorySearchText
@@ -169,7 +177,8 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 HistoryListView.Refresh();
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(HistorySearchText)));
             }
         }
@@ -191,7 +200,8 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 AchievementListView.Refresh();
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(AchievementFilterIndex)));
             }
         }
@@ -203,10 +213,12 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 _achievementPageGame = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(AchievementPageGame)));
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(IsAchievementPageOpen)));
             }
         }
@@ -220,7 +232,8 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 _achievementSummary = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(AchievementSummary)));
             }
         }
@@ -232,7 +245,8 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 _achievementStatus = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(AchievementStatus)));
             }
         }
@@ -244,7 +258,8 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 _exclusionStatus = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(ExclusionStatus)));
             }
         }
@@ -261,7 +276,8 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 _historyStatus = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(HistoryStatus)));
             }
         }
@@ -284,7 +300,8 @@ namespace AchieveRoll.Wpf.ViewModels
                 SelectedGame = null;
                 CloseAchievementPage();
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(SelectedTabIndex)));
             }
         }
@@ -301,7 +318,8 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 _isSteamConnected = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(IsSteamConnected)));
             }
         }
@@ -318,7 +336,8 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 _status = value;
 
-                PropertyChanged?.Invoke(this,
+                PropertyChanged?.Invoke(
+                    this,
                     new PropertyChangedEventArgs(nameof(Status)));
             }
         }
@@ -341,23 +360,29 @@ namespace AchieveRoll.Wpf.ViewModels
         {
             FindSteamCommand = new RelayCommand(FindSteam);
             SelectGameCommand = new RelayCommand(SelectRandomGame);
-            OpenAchievementsCommand = new ParameterizedRelayCommand<GameHistoryEntry>(OpenAchievements);
+            OpenAchievementsCommand =
+                new ParameterizedRelayCommand<GameHistoryEntry>(OpenAchievements);
             BackToHistoryCommand = new RelayCommand(CloseAchievementPage);
             RefreshAchievementsCommand = new RelayCommand(RefreshAchievements);
             OpenGuidesCommand = new RelayCommand(OpenGuides);
             OpenSteamGameCommand = new RelayCommand(OpenSteamGame);
+
             GameListView = CollectionViewSource.GetDefaultView(GameListItems);
             GameListView.Filter = FilterGameList;
+
             AchievementListView = CollectionViewSource.GetDefaultView(AchievementItems);
             AchievementListView.Filter = FilterAchievementList;
             ApplyGameSorting();
+
             ToggleGameExclusionCommand =
-                new ParameterizedRelayCommand<GameListItemViewModel>(
-                    ToggleGameExclusion);
-            RemoveHistoryGameCommand = new ParameterizedRelayCommand<GameHistoryEntry>(RemoveHistoryGame);
+                new ParameterizedRelayCommand<GameListItemViewModel>(ToggleGameExclusion);
+            RemoveHistoryGameCommand =
+                new ParameterizedRelayCommand<GameHistoryEntry>(RemoveHistoryGame);
             ClearHistoryCommand = new RelayCommand(ClearHistory);
+
             HistoryListView = CollectionViewSource.GetDefaultView(HistoryItems);
             HistoryListView.Filter = FilterHistoryList;
+
             ResetSelectedGameCommand = new RelayCommand(ResetSelectedGame);
         }
 
@@ -387,7 +412,9 @@ namespace AchieveRoll.Wpf.ViewModels
                 SteamInfo? steamInfo = _steamDiscoveryService.FindSteam();
                 SteamInfo = steamInfo;
 
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SteamInfo)));
+                PropertyChanged?.Invoke(
+                    this,
+                    new PropertyChangedEventArgs(nameof(SteamInfo)));
 
                 if (steamInfo == null)
                 {
@@ -405,7 +432,8 @@ namespace AchieveRoll.Wpf.ViewModels
                 AchievementProgress = await Task.Run(() =>
                     _steamAchievementService.LoadProgress(steamInfo));
 
-                int gamesWithProgress = Games.Count(game => AchievementProgress.ContainsKey(game.AppId));
+                int gamesWithProgress = Games.Count(
+                    game => AchievementProgress.ContainsKey(game.AppId));
 
                 _excludedGameIds = await Task.Run(() =>
                     _gameExclusionService.LoadExcludedGames(steamInfo.SteamId));
@@ -610,7 +638,8 @@ namespace AchieveRoll.Wpf.ViewModels
 
             try
             {
-                List<SteamAchievement>? achievements = await LoadAchievementListAsync(steamInfo, game.AppId, progress);
+                List<SteamAchievement>? achievements =
+                    await LoadAchievementListAsync(steamInfo, game.AppId, progress);
 
                 if (loadVersion != _achievementLoadVersion)
                 {
@@ -663,13 +692,15 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 if (unknown > 0)
                 {
-                    AchievementStatus += "\nОткройте список достижений игры в Steam " +
-                                         "и нажмите «Обновить».";
+                    AchievementStatus +=
+                        "\nОткройте список достижений игры в Steam " +
+                        "и нажмите «Обновить».";
                 }
 
                 if (progress != null && achievements.Count != progress.Total)
                 {
-                    AchievementStatus += " Количество достижений в каталоге и кэше Steam различается.";
+                    AchievementStatus +=
+                        " Количество достижений в каталоге и кэше Steam различается.";
                 }
             }
             catch (Exception exception)
@@ -859,10 +890,12 @@ namespace AchieveRoll.Wpf.ViewModels
 
             GameListView.Refresh();
 
-            PropertyChanged?.Invoke(this,
+            PropertyChanged?.Invoke(
+                this,
                 new PropertyChangedEventArgs(nameof(EligibleGameCount)));
 
-            PropertyChanged?.Invoke(this,
+            PropertyChanged?.Invoke(
+                this,
                 new PropertyChangedEventArgs(nameof(ExcludedGameCount)));
         }
 
@@ -908,38 +941,32 @@ namespace AchieveRoll.Wpf.ViewModels
                 {
                     case 0:
                         GameListView.SortDescriptions.Add(
-                            new SortDescription("Name",
-                                ListSortDirection.Ascending));
+                            new SortDescription("Name", ListSortDirection.Ascending));
                         break;
 
                     case 1:
                         GameListView.SortDescriptions.Add(
-                            new SortDescription("Name",
-                                ListSortDirection.Descending));
+                            new SortDescription("Name", ListSortDirection.Descending));
                         break;
 
                     case 2:
                         GameListView.SortDescriptions.Add(
-                            new SortDescription("ProgressPercentage",
-                                ListSortDirection.Descending));
+                            new SortDescription("ProgressPercentage", ListSortDirection.Descending));
                         break;
 
                     case 3:
                         GameListView.SortDescriptions.Add(
-                            new SortDescription("ProgressPercentage",
-                                ListSortDirection.Ascending));
+                            new SortDescription("ProgressPercentage", ListSortDirection.Ascending));
                         break;
 
                     case 4:
                         GameListView.SortDescriptions.Add(
-                            new SortDescription("Remaining",
-                                ListSortDirection.Ascending));
+                            new SortDescription("Remaining", ListSortDirection.Ascending));
                         break;
 
                     case 5:
                         GameListView.SortDescriptions.Add(
-                            new SortDescription("Remaining",
-                                ListSortDirection.Descending));
+                            new SortDescription("Remaining", ListSortDirection.Descending));
                         break;
                 }
             }
