@@ -102,5 +102,62 @@ namespace AchieveRoll.Tests
             Assert.ThrowsExactly<InvalidDataException>(
                 () => service.LoadHistory(12345));
         }
+
+        [TestMethod]
+        public void GameCanBeRemoved()
+        {
+            GameHistoryService service = new(_tempPath);
+
+            service.AddGame(12345, new SteamGame(1, "First Game"));
+            service.AddGame(12345, new SteamGame(2, "Second Game"));
+
+            service.RemoveGame(12345, 1);
+
+            List<GameHistoryEntry> history =
+                new GameHistoryService(_tempPath).LoadHistory(12345);
+
+            Assert.AreEqual(1, history.Count);
+            Assert.AreEqual(2u, history[0].AppId);
+        }
+
+        [TestMethod]
+        public void RemovingUnknownGameDoesNotChangeHistory()
+        {
+            GameHistoryService service = new(_tempPath);
+
+            service.AddGame(12345, new SteamGame(1, "First Game"));
+            service.RemoveGame(12345, 99);
+
+            Assert.AreEqual(1, service.LoadHistory(12345).Count);
+        }
+
+        [TestMethod]
+        public void HistoryCanBeCleared()
+        {
+            GameHistoryService service = new(_tempPath);
+
+            service.AddGame(12345, new SteamGame(1, "First Game"));
+            service.AddGame(12345, new SteamGame(2, "Second Game"));
+
+            service.ClearHistory(12345);
+
+            GameHistoryService newService = new(_tempPath);
+
+            Assert.AreEqual(0, newService.LoadHistory(12345).Count);
+        }
+
+        [TestMethod]
+        public void ClearingHistoryDoesNotAffectOtherAccounts()
+        {
+            GameHistoryService service = new(_tempPath);
+
+            service.AddGame(12345, new SteamGame(1, "First Game"));
+            service.AddGame(67890, new SteamGame(2, "Second Game"));
+
+            service.ClearHistory(12345);
+
+            Assert.AreEqual(0, service.LoadHistory(12345).Count);
+            Assert.AreEqual(1, service.LoadHistory(67890).Count);
+        }
     }
 }

@@ -7,6 +7,7 @@ using AchieveRoll.Wpf.Commands;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Data;
+using System.Windows;
 
 namespace AchieveRoll.Wpf.ViewModels
 {
@@ -42,6 +43,7 @@ namespace AchieveRoll.Wpf.ViewModels
         private int _gameSortIndex;
         private string _exclusionStatus = "";
         private int _achievementFilterIndex;
+        private string _historySearchText = "";
 
         public string Title { get; } = "AchieveRoll";
 
@@ -150,6 +152,28 @@ namespace AchieveRoll.Wpf.ViewModels
         }
 
         public ObservableCollection<GameHistoryEntry> HistoryItems { get; } = new();
+
+        public ICollectionView HistoryListView { get; }
+
+        public string HistorySearchText
+        {
+            get { return _historySearchText; }
+            set
+            {
+                if (_historySearchText == value)
+                {
+                    return;
+                }
+
+                _historySearchText = value;
+
+                HistoryListView.Refresh();
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(HistorySearchText)));
+            }
+        }
+
         public ObservableCollection<SteamAchievement> AchievementItems { get; } = new();
         public ICollectionView AchievementListView { get; }
 
@@ -307,6 +331,9 @@ namespace AchieveRoll.Wpf.ViewModels
         public ICommand OpenGuidesCommand { get; }
         public ICommand OpenSteamGameCommand { get; }
         public ICommand ToggleGameExclusionCommand { get; }
+        public ICommand RemoveHistoryGameCommand { get; }
+        public ICommand ClearHistoryCommand { get; }
+        public ICommand ResetSelectedGameCommand { get; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -327,6 +354,11 @@ namespace AchieveRoll.Wpf.ViewModels
             ToggleGameExclusionCommand =
                 new ParameterizedRelayCommand<GameListItemViewModel>(
                     ToggleGameExclusion);
+            RemoveHistoryGameCommand = new ParameterizedRelayCommand<GameHistoryEntry>(RemoveHistoryGame);
+            ClearHistoryCommand = new RelayCommand(ClearHistory);
+            HistoryListView = CollectionViewSource.GetDefaultView(HistoryItems);
+            HistoryListView.Filter = FilterHistoryList;
+            ResetSelectedGameCommand = new RelayCommand(ResetSelectedGame);
         }
 
         private async void FindSteam()
@@ -933,6 +965,84 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 default:
                     return true;
+            }
+        }
+
+        private void RemoveHistoryGame(GameHistoryEntry game)
+        {
+            if (SteamInfo == null || !IsSteamConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                List<GameHistoryEntry> history =
+                    _gameHistoryService.RemoveGame(
+                        SteamInfo.SteamId, game.AppId);
+
+                UpdateHistory(history);
+
+                HistoryStatus = "";
+            }
+            catch (Exception exception)
+            {
+                HistoryStatus = "Не удалось удалить игру из истории.";
+                Debug.WriteLine(exception);
+            }
+        }
+
+        private void ClearHistory()
+        {
+            if (SteamInfo == null || !IsSteamConnected ||
+                HistoryItems.Count == 0)
+            {
+                return;
+            }
+
+            ClearHistoryWindow dialog = new()
+            {
+                Owner = Application.Current.MainWindow
+            };
+
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            try
+            {
+                List<GameHistoryEntry> history =
+                    _gameHistoryService.ClearHistory(SteamInfo.SteamId);
+
+                UpdateHistory(history);
+
+                HistoryStatus = "";
+            }
+            catch (Exception exception)
+            {
+                HistoryStatus = "Не удалось очистить историю.";
+                Debug.WriteLine(exception);
+            }
+        }
+
+        private bool FilterHistoryList(object item)
+        {
+            if (item is not GameHistoryEntry game)
+            {
+                return false;
+            }
+
+            return game.GameName.Contains(
+                HistorySearchText.Trim(),
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void ResetSelectedGame()
+        {
+            if (!IsRolling)
+            {
+                SelectedGame = null;
             }
         }
     }
