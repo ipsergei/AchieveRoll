@@ -106,8 +106,8 @@
                         <Grid Grid.Row="0" Margin="0,0,0,24">
 
                             <Button Command="{Binding SelectGameCommand}"
-                    Height="90"
-                    FontSize="22">
+                                    Height="90"
+                                    FontSize="22">
 
                                 <Button.Style>
                                     <Style TargetType="Button"
@@ -120,9 +120,12 @@
 
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding SelectedGame}"
-                                         Value="{x:Null}">
+                                                         Value="{x:Null}">
                                                 <Setter Property="Visibility"
-                                        Value="Visible"/>
+                                                        Value="Visible"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsRolling}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
                                             </DataTrigger>
 
                                             <DataTrigger Binding="{Binding GameListItems.Count}"
@@ -139,6 +142,43 @@
                                     </Style>
                                 </Button.Style>
                             </Button>
+
+                            <Border Background="#1E1B30"
+                                    BorderBrush="#8B5CF6"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Height="90"
+                                    Padding="16">
+
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRolling}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+
+                                <StackPanel VerticalAlignment="Center">
+
+                                    <TextBlock Text="Выбираем игру..."
+                                               Foreground="#A78BFA"
+                                               FontSize="13"
+                                               TextAlignment="Center"/>
+
+                                    <TextBlock Text="{Binding RollPreviewName}"
+                                               Foreground="White"
+                                               FontSize="24"
+                                               FontWeight="Bold"
+                                               TextAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,6,0,0"/>
+
+                                </StackPanel>
+                            </Border>
 
                             <Border Background="#1E1B30"
                                     BorderBrush="#8B5CF6"

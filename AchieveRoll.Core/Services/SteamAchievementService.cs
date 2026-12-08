@@ -111,6 +111,26 @@ namespace AchieveRoll.Core.Services
             return progress;
         }
 
+        public SteamAchievementProgress? LoadGameProgress(SteamInfo steamInfo, uint appId)
+        {
+            uint accountId = checked((uint)(steamInfo.SteamId - SteamIdBase));
+
+            string filePath = Path.Combine(
+                steamInfo.InstallPath,
+                "userdata",
+                accountId.ToString(),
+                "config",
+                "librarycache",
+                $"{appId}.json");
+
+            if (!File.Exists(filePath))
+            {
+                return null;
+            }
+
+            return ReadGameProgress(filePath, appId);
+        }
+
         private SteamAchievementProgress? ReadGameProgress(string filePath, uint appId)
         {
             using FileStream stream = new(

@@ -19,11 +19,15 @@ namespace AchieveRoll.Wpf.ViewModels
         private readonly GameHistoryService _gameHistoryService = new(Path.Combine(AppContext.BaseDirectory, "data"));
         private readonly SteamAchievementDetailsService _achievementDetailsService = new();
         private readonly SteamAchievementCatalogService _achievementCatalogService = new();
+        private readonly SteamAchievementBinaryService _achievementBinaryService = new();
 
         private string _status = "Steam не подключён";
         private string _historyStatus = "";
         private bool _isLoading;
         private bool _isSteamConnected;
+        private bool _isRolling;
+        private string _rollPreviewName = "";
+        private int _rollVersion;
         private SteamGame? _selectedGame;
         private int _selectedTabIndex;
         private GameHistoryEntry? _achievementPageGame;
@@ -34,6 +38,30 @@ namespace AchieveRoll.Wpf.ViewModels
         public string Title { get; } = "AchieveRoll";
 
         public SteamInfo? SteamInfo { get; private set; }
+        public bool IsRolling
+        {
+            get { return _isRolling; }
+            private set
+            {
+                _isRolling = value;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(IsRolling)));
+            }
+        }
+
+        public string RollPreviewName
+        {
+            get { return _rollPreviewName; }
+            private set
+            {
+                _rollPreviewName = value;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(RollPreviewName)));
+            }
+        }
+
         public SteamGame? SelectedGame
         {
             get { return _selectedGame; }
@@ -134,6 +162,7 @@ namespace AchieveRoll.Wpf.ViewModels
                 }
 
                 _selectedTabIndex = value;
+                _rollVersion++;
                 SelectedGame = null;
                 CloseAchievementPage();
 
@@ -273,9 +302,9 @@ namespace AchieveRoll.Wpf.ViewModels
             }
         }
 
-        private void SelectRandomGame()
+        private async void SelectRandomGame()
         {
-            if (_isLoading)
+            if (_isLoading || IsRolling)
             {
                 return;
             }
@@ -284,6 +313,39 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 Status = "Сначала подключите Steam.";
                 return;
+            }
+
+            if (EligibleGames.Count == 0)
+            {
+                Status = "Нет подходящих игр.";
+                return;
+            }
+
+            IsRolling = true;
+
+            int rollVersion = _rollVersion;
+
+            try
+            {
+                for (int i = 0; i < 14; i++)
+                {
+                    SteamGame? previewGame =
+                        _randomGameService.SelectGame(EligibleGames);
+
+                    RollPreviewName = previewGame?.Name ?? "";
+
+                    await Task.Delay(50 + i * 15);
+
+                    if (rollVersion != _rollVersion)
+                    {
+                        return;
+                    }
+                }
+            }
+            finally
+            {
+                IsRolling = false;
+                RollPreviewName = "";
             }
 
             SelectedGame = _randomGameService.SelectGame(EligibleGames);
@@ -370,9 +432,40 @@ namespace AchieveRoll.Wpf.ViewModels
                 return;
             }
 
+            SteamAchievementProgress? libraryProgress = progress;
+
+            try
+            {
+                SteamAchievementProgress? gameProgress = await Task.Run(() =>
+                    _steamAchievementService.LoadGameProgress(steamInfo, game.AppId));
+
+                if (gameProgress != null)
+                {
+                    progress = gameProgress;
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.WriteLine(exception);
+            }
+
+            if (loadVersion != _achievementLoadVersion)
+            {
+                return;
+            }
+
             if (progress != null)
             {
                 AchievementSummary = $"Получено: {progress.Unlocked}/{progress.Total}";
+
+                if (libraryProgress != null &&
+                    (libraryProgress.Total != progress.Total ||
+                     libraryProgress.Unlocked != progress.Unlocked))
+                {
+                    AchievementSummary +=
+                        $"\nПрогресс в библиотеке Steam: " +
+                        $"{libraryProgress.Unlocked}/{libraryProgress.Total}";
+                }
             }
 
             try
@@ -390,6 +483,29 @@ namespace AchieveRoll.Wpf.ViewModels
                         "Подробные данные отсутствуют в кеше. " +
                         "Откройте список достижений игры в Steam и повторите загрузку.";
 
+                    return;
+                }
+
+                if (achievements.Any(achievement => achievement.IsUnlocked == null))
+                {
+                    try
+                    {
+                        Dictionary<string, bool> binaryStatuses =
+                            await Task.Run(() =>
+                                _achievementBinaryService.LoadStatuses(
+                                    steamInfo, game.AppId));
+
+                        achievements = _achievementCatalogService.ApplyBinaryStatuses(
+                            achievements, binaryStatuses, progress);
+                    }
+                    catch (Exception exception)
+                    {
+                        Debug.WriteLine(exception);
+                    }
+                }
+
+                if (loadVersion != _achievementLoadVersion)
+                {
                     return;
                 }
 
@@ -413,7 +529,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
                 if (progress != null && achievements.Count != progress.Total)
                 {
-                    AchievementStatus += " Список достижений может быть неполным.";
+                    AchievementStatus += " Количество достижений в каталоге и кэше Steam различается.";
                 }
             }
             catch (Exception exception)

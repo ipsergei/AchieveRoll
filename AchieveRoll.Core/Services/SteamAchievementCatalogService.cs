@@ -188,5 +188,53 @@ namespace AchieveRoll.Core.Services
 
             return result;
         }
+
+        public List<SteamAchievement> ApplyBinaryStatuses(
+            List<SteamAchievement> achievements,
+            Dictionary<string, bool> binaryStatuses,
+            SteamAchievementProgress? progress)
+        {
+            if (progress == null ||
+                progress.Total != achievements.Count ||
+                binaryStatuses.Count == 0)
+            {
+                return achievements;
+            }
+
+            Dictionary<string, bool?> statuses = new();
+
+            foreach (SteamAchievement achievement in achievements)
+            {
+                bool? status = achievement.IsUnlocked;
+
+                if (binaryStatuses.TryGetValue(
+                    achievement.Id, out bool binaryStatus))
+                {
+                    if (status.HasValue && status.Value != binaryStatus)
+                    {
+                        return achievements;
+                    }
+
+                    status = binaryStatus;
+                }
+
+                if (status.HasValue)
+                {
+                    statuses[achievement.Id] = status;
+                }
+            }
+
+            int unlocked = statuses.Values.Count(status => status == true);
+
+            int locked = statuses.Values.Count(status => status == false);
+
+            if (unlocked != progress.Unlocked ||
+                locked > progress.Total - progress.Unlocked)
+            {
+                return achievements;
+            }
+
+            return ApplyProgress(achievements, statuses, progress);
+        }
     }
 }
