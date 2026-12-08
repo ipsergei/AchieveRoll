@@ -656,7 +656,8 @@
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
 
-                                                    <Border Style="{StaticResource CardBorder}">
+                                                    <Border Style="{StaticResource CardBorder}"
+                                                            Padding="12,10">
 
                                                         <ContentPresenter
                                             HorizontalAlignment="Stretch"/>
@@ -674,30 +675,45 @@
                                         <Grid>
 
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="64"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="110"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <StackPanel Margin="0,0,16,0">
+                                            <Border Grid.Column="0"
+                                                    Width="48"
+                                                    Height="48"
+                                                    Background="#262236"
+                                                    CornerRadius="6"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center">
+
+                                                <Image Source="{Binding DisplayIconUrl, Mode=OneWay}"
+                                                       Stretch="Uniform"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1"
+                                                        Margin="0,0,16,0"
+                                                        VerticalAlignment="Center">             
 
                                                 <TextBlock Text="{Binding Name}"
-                                           FontSize="16"
-                                           FontWeight="SemiBold"
-                                           Foreground="White"
-                                           TextWrapping="Wrap"/>
+                                                           FontSize="16"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="White"
+                                                           TextWrapping="Wrap"/>
 
                                                 <TextBlock Text="{Binding Description}"
-                                           FontSize="13"
-                                           Foreground="#9494A8"
-                                           TextWrapping="Wrap"
-                                           Margin="0,6,0,0"/>
+                                                           FontSize="13"
+                                                           Foreground="#9494A8"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,6,0,0"/>
 
                                             </StackPanel>
 
-                                            <TextBlock Grid.Column="1"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Center"
-                                       FontWeight="SemiBold">
+                                            <TextBlock Grid.Column="2"
+                                                       VerticalAlignment="Center"
+                                                       HorizontalAlignment="Center"
+                                                       FontWeight="SemiBold">
 
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
