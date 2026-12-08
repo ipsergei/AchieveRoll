@@ -121,9 +121,9 @@ namespace AchieveRoll.Tests
                 "first", "First", "", true);
 
             Dictionary<string, bool> binaryStatuses = new()
-        {
-            { "second", true }
-        };
+            {
+                { "second", true }
+            };
 
             SteamAchievementProgress progress = new(1, 2, 3);
 
@@ -151,10 +151,10 @@ namespace AchieveRoll.Tests
                 "first", "First", "", true);
 
             Dictionary<string, bool> binaryStatuses = new()
-        {
-            { "first", firstStatus },
-            { "second", true }
-        };
+            {
+                { "first", firstStatus },
+                { "second", true }
+            };
 
             SteamAchievementProgress progress = new(1, unlocked, total);
 
