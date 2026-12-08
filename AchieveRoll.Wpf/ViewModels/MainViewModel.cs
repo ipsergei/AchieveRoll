@@ -41,6 +41,7 @@ namespace AchieveRoll.Wpf.ViewModels
         private string _gameSearchText = "";
         private int _gameSortIndex;
         private string _exclusionStatus = "";
+        private int _achievementFilterIndex;
 
         public string Title { get; } = "AchieveRoll";
 
@@ -150,6 +151,26 @@ namespace AchieveRoll.Wpf.ViewModels
 
         public ObservableCollection<GameHistoryEntry> HistoryItems { get; } = new();
         public ObservableCollection<SteamAchievement> AchievementItems { get; } = new();
+        public ICollectionView AchievementListView { get; }
+
+        public int AchievementFilterIndex
+        {
+            get { return _achievementFilterIndex; }
+            set
+            {
+                if (_achievementFilterIndex == value)
+                {
+                    return;
+                }
+
+                _achievementFilterIndex = value;
+
+                AchievementListView.Refresh();
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(AchievementFilterIndex)));
+            }
+        }
 
         public GameHistoryEntry? AchievementPageGame
         {
@@ -300,6 +321,8 @@ namespace AchieveRoll.Wpf.ViewModels
             OpenSteamGameCommand = new RelayCommand(OpenSteamGame);
             GameListView = CollectionViewSource.GetDefaultView(GameListItems);
             GameListView.Filter = FilterGameList;
+            AchievementListView = CollectionViewSource.GetDefaultView(AchievementItems);
+            AchievementListView.Filter = FilterAchievementList;
             ApplyGameSorting();
             ToggleGameExclusionCommand =
                 new ParameterizedRelayCommand<GameListItemViewModel>(
@@ -634,6 +657,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
             AchievementPageGame = null;
             AchievementItems.Clear();
+            AchievementFilterIndex = 0;
             AchievementSummary = "";
             AchievementStatus = "";
         }
@@ -886,6 +910,29 @@ namespace AchieveRoll.Wpf.ViewModels
                                 ListSortDirection.Descending));
                         break;
                 }
+            }
+        }
+
+        private bool FilterAchievementList(object item)
+        {
+            if (item is not SteamAchievement achievement)
+            {
+                return false;
+            }
+
+            switch (AchievementFilterIndex)
+            {
+                case 1:
+                    return achievement.IsUnlocked == true;
+
+                case 2:
+                    return achievement.IsUnlocked == false;
+
+                case 3:
+                    return achievement.IsUnlocked == null;
+
+                default:
+                    return true;
             }
         }
     }
