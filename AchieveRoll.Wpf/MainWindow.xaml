@@ -833,20 +833,33 @@
                            TextWrapping="Wrap"/>
 
                                 <TextBlock Text="{Binding AchievementSummary}"
-                           Foreground="#A78BFA"
-                           FontSize="18"
-                           Margin="0,10,0,0"/>
+                                           Foreground="#A78BFA"
+                                           FontSize="18"
+                                           Margin="0,10,0,0"/>
 
                                 <TextBlock Text="{Binding AchievementStatus}"
-                           Foreground="#9494A8"
-                           FontSize="13"
-                           TextWrapping="Wrap"
-                           Margin="0,8,0,0"/>
+                                           Foreground="#9494A8"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0"/>
+
+                                <ComboBox Style="{StaticResource DarkComboBox}"
+                                          SelectedIndex="{Binding AchievementFilterIndex}"
+                                          Width="240"
+                                          HorizontalAlignment="Right"
+                                          Margin="0,12,0,0">
+
+                                    <ComboBoxItem Content="Все достижения"/>
+                                    <ComboBoxItem Content="Полученные"/>
+                                    <ComboBoxItem Content="Не полученные"/>
+                                    <ComboBoxItem Content="Неизвестный статус"/>
+
+                                </ComboBox>
 
                             </StackPanel>
 
                             <ListBox Grid.Row="2"
-                                     ItemsSource="{Binding AchievementItems}"
+                                     ItemsSource="{Binding AchievementListView}"
                                      Background="Transparent"
                                      BorderThickness="0"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
