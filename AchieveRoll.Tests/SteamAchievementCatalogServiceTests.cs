@@ -109,5 +109,62 @@ namespace AchieveRoll.Tests
 
             Assert.AreEqual("Description", result[0].Description);
         }
+
+        [TestMethod]
+        public void BinaryStatusesRestoreMissingAchievements()
+        {
+            SteamAchievementCatalogService service = new();
+
+            List<SteamAchievement> achievements = CreateAchievements();
+
+            achievements[0] = new SteamAchievement(
+                "first", "First", "", true);
+
+            Dictionary<string, bool> binaryStatuses = new()
+        {
+            { "second", true }
+        };
+
+            SteamAchievementProgress progress = new(1, 2, 3);
+
+            List<SteamAchievement> result =
+                service.ApplyBinaryStatuses(
+                    achievements, binaryStatuses, progress);
+
+            Assert.IsTrue(result[0].IsUnlocked == true);
+            Assert.IsTrue(result[1].IsUnlocked == true);
+            Assert.IsTrue(result[2].IsUnlocked == false);
+        }
+
+        [TestMethod]
+        [DataRow(false, 2, 3)]
+        [DataRow(true, 2, 4)]
+        [DataRow(true, 3, 3)]
+        public void InvalidBinaryStatusesAreIgnored(
+            bool firstStatus, int unlocked, int total)
+        {
+            SteamAchievementCatalogService service = new();
+
+            List<SteamAchievement> achievements = CreateAchievements();
+
+            achievements[0] = new SteamAchievement(
+                "first", "First", "", true);
+
+            Dictionary<string, bool> binaryStatuses = new()
+        {
+            { "first", firstStatus },
+            { "second", true }
+        };
+
+            SteamAchievementProgress progress = new(1, unlocked, total);
+
+            List<SteamAchievement> result =
+                service.ApplyBinaryStatuses(
+                    achievements, binaryStatuses, progress);
+
+            Assert.IsTrue(result[0].IsUnlocked == true);
+            Assert.IsNull(result[1].IsUnlocked);
+            Assert.IsNull(result[2].IsUnlocked);
+        }
     }
 }
