@@ -11,7 +11,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
 	  <ApplicationIcon>Assets\AchieveRoll.ico</ApplicationIcon>
-	  <Version>1.0.0</Version>
+	  <Version>1.0.1</Version>
 	  <Product>AchieveRoll</Product>
 	  <Description>Steam game randomizer and achievement tracker</Description>
 	  <AssemblyName>AchieveRoll</AssemblyName>
