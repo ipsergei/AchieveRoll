@@ -323,8 +323,7 @@
                                 <CheckBox Grid.Column="2"
                                           Content="Исключённые игры"
                                           IsChecked="{Binding ShowExcludedGames}"
-                                          Foreground="#A78BFA"
-                                          FontSize="14"
+                                          Style="{StaticResource DarkCheckBox}"
                                           HorizontalAlignment="Right"
                                           VerticalAlignment="Center"/>
 
@@ -391,6 +390,26 @@
 
                                 </ComboBox>
                             </Grid>
+
+                            <TextBlock Text="{Binding ExclusionStatus}"
+                                       Foreground="#F87171"
+                                       TextWrapping="Wrap"
+                                       Margin="0,10,0,0">
+
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ExclusionStatus}"
+                                                         Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+
+                            </TextBlock>
 
                         </StackPanel>
 

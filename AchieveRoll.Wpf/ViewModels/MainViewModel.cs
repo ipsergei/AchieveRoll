@@ -40,6 +40,7 @@ namespace AchieveRoll.Wpf.ViewModels
         private bool _showExcludedGames;
         private string _gameSearchText = "";
         private int _gameSortIndex;
+        private string _exclusionStatus = "";
 
         public string Title { get; } = "AchieveRoll";
 
@@ -191,6 +192,18 @@ namespace AchieveRoll.Wpf.ViewModels
             }
         }
 
+        public string ExclusionStatus
+        {
+            get { return _exclusionStatus; }
+            private set
+            {
+                _exclusionStatus = value;
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(ExclusionStatus)));
+            }
+        }
+
         public string HistoryStatus
         {
             get { return _historyStatus; }
@@ -306,6 +319,7 @@ namespace AchieveRoll.Wpf.ViewModels
             {
                 HistoryItems.Clear();
                 HistoryStatus = "";
+                ExclusionStatus = "";
                 GameListItems.Clear();
                 _excludedGameIds.Clear();
                 UpdateRandomPool();
@@ -804,6 +818,8 @@ namespace AchieveRoll.Wpf.ViewModels
                 return;
             }
 
+            ExclusionStatus = "";
+
             try
             {
                 bool isExcluded =
@@ -821,7 +837,7 @@ namespace AchieveRoll.Wpf.ViewModels
             }
             catch (Exception exception)
             {
-                Status = "Не удалось изменить список исключённых игр.";
+                ExclusionStatus = "Не удалось изменить список исключённых игр.";
                 Debug.WriteLine(exception);
             }
         }
