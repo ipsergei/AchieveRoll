@@ -182,6 +182,7 @@ namespace AchieveRoll.Wpf.ViewModels
         public ICommand BackToHistoryCommand { get; }
         public ICommand RefreshAchievementsCommand { get; }
         public ICommand OpenGuidesCommand { get; }
+        public ICommand OpenSteamGameCommand { get; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -193,6 +194,7 @@ namespace AchieveRoll.Wpf.ViewModels
             BackToHistoryCommand = new RelayCommand(CloseAchievementPage);
             RefreshAchievementsCommand = new RelayCommand(RefreshAchievements);
             OpenGuidesCommand = new RelayCommand(OpenGuides);
+            OpenSteamGameCommand = new RelayCommand(OpenSteamGame);
         }
 
         private async void FindSteam()
@@ -401,6 +403,12 @@ namespace AchieveRoll.Wpf.ViewModels
                     $"Загружено достижений: {achievements.Count}. " +
                     $"Неизвестных статусов: {unknown}.";
 
+                if (unknown > 0)
+                {
+                    AchievementStatus += "\nОткройте список достижений игры в Steam " +
+                                         "и нажмите «Обновить».";
+                }
+
                 if (progress != null && achievements.Count != progress.Total)
                 {
                     AchievementStatus += " Список достижений может быть неполным.";
@@ -432,6 +440,28 @@ namespace AchieveRoll.Wpf.ViewModels
             if (AchievementPageGame != null)
             {
                 OpenAchievements(AchievementPageGame);
+            }
+        }
+
+        private void OpenSteamGame()
+        {
+            if (AchievementPageGame == null)
+            {
+                return;
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = $"steam://nav/games/details/{AchievementPageGame.AppId}",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception exception)
+            {
+                AchievementStatus = "Не удалось открыть игру в Steam.";
+                Debug.WriteLine(exception);
             }
         }
 
