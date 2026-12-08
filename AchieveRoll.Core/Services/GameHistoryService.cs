@@ -52,6 +52,26 @@ namespace AchieveRoll.Core.Services
             return history;
         }
 
+        public List<GameHistoryEntry> RemoveGame(ulong steamId, uint appId)
+        {
+            List<GameHistoryEntry> history = LoadHistory(steamId);
+
+            history.RemoveAll(entry => entry.AppId == appId);
+
+            SaveHistory(steamId, history);
+
+            return history;
+        }
+
+        public List<GameHistoryEntry> ClearHistory(ulong steamId)
+        {
+            List<GameHistoryEntry> history = new();
+
+            SaveHistory(steamId, history);
+
+            return history;
+        }
+
         private void SaveHistory(
             ulong steamId, List<GameHistoryEntry> history)
         {
