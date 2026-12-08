@@ -220,6 +220,8 @@ namespace AchieveRoll.Wpf.ViewModels
                 SteamInfo? steamInfo = _steamDiscoveryService.FindSteam();
                 SteamInfo = steamInfo;
 
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SteamInfo)));
+
                 if (steamInfo == null)
                 {
                     Status = "Запустите Steam и войдите в аккаунт.";
