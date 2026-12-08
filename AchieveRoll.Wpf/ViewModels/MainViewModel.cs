@@ -6,6 +6,7 @@ using AchieveRoll.Core.Services;
 using AchieveRoll.Wpf.Commands;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Windows.Data;
 
 namespace AchieveRoll.Wpf.ViewModels
 {
@@ -20,6 +21,7 @@ namespace AchieveRoll.Wpf.ViewModels
         private readonly SteamAchievementDetailsService _achievementDetailsService = new();
         private readonly SteamAchievementCatalogService _achievementCatalogService = new();
         private readonly SteamAchievementBinaryService _achievementBinaryService = new();
+        private readonly GameExclusionService _gameExclusionService = new(Path.Combine(AppContext.BaseDirectory, "data"));
 
         private string _status = "Steam не подключён";
         private string _historyStatus = "";
@@ -34,6 +36,10 @@ namespace AchieveRoll.Wpf.ViewModels
         private string _achievementSummary = "";
         private string _achievementStatus = "";
         private int _achievementLoadVersion;
+        private HashSet<uint> _excludedGameIds = new();
+        private bool _showExcludedGames;
+        private string _gameSearchText = "";
+        private int _gameSortIndex;
 
         public string Title { get; } = "AchieveRoll";
 
@@ -87,6 +93,60 @@ namespace AchieveRoll.Wpf.ViewModels
         public Dictionary<uint, SteamAchievementProgress> AchievementProgress { get; private set; } = new();
 
         public ObservableCollection<GameListItemViewModel> GameListItems { get; } = new();
+        public ICollectionView GameListView { get; }
+
+        public int EligibleGameCount => EligibleGames.Count;
+
+        public int ExcludedGameCount =>
+            GameListItems.Count - EligibleGames.Count;
+
+        public bool ShowExcludedGames
+        {
+            get { return _showExcludedGames; }
+            set
+            {
+                _showExcludedGames = value;
+
+                GameListView.Refresh();
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(ShowExcludedGames)));
+            }
+        }
+
+        public string GameSearchText
+        {
+            get { return _gameSearchText; }
+            set
+            {
+                _gameSearchText = value;
+
+                GameListView.Refresh();
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(GameSearchText)));
+            }
+        }
+
+        public int GameSortIndex
+        {
+            get { return _gameSortIndex; }
+            set
+            {
+                if (_gameSortIndex == value)
+                {
+                    return;
+                }
+
+                _gameSortIndex = value;
+
+                ApplyGameSorting();
+
+                PropertyChanged?.Invoke(this,
+                    new PropertyChangedEventArgs(nameof(GameSortIndex)));
+            }
+        }
+
         public ObservableCollection<GameHistoryEntry> HistoryItems { get; } = new();
         public ObservableCollection<SteamAchievement> AchievementItems { get; } = new();
 
@@ -212,6 +272,7 @@ namespace AchieveRoll.Wpf.ViewModels
         public ICommand RefreshAchievementsCommand { get; }
         public ICommand OpenGuidesCommand { get; }
         public ICommand OpenSteamGameCommand { get; }
+        public ICommand ToggleGameExclusionCommand { get; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -224,6 +285,12 @@ namespace AchieveRoll.Wpf.ViewModels
             RefreshAchievementsCommand = new RelayCommand(RefreshAchievements);
             OpenGuidesCommand = new RelayCommand(OpenGuides);
             OpenSteamGameCommand = new RelayCommand(OpenSteamGame);
+            GameListView = CollectionViewSource.GetDefaultView(GameListItems);
+            GameListView.Filter = FilterGameList;
+            ApplyGameSorting();
+            ToggleGameExclusionCommand =
+                new ParameterizedRelayCommand<GameListItemViewModel>(
+                    ToggleGameExclusion);
         }
 
         private async void FindSteam()
@@ -240,6 +307,8 @@ namespace AchieveRoll.Wpf.ViewModels
                 HistoryItems.Clear();
                 HistoryStatus = "";
                 GameListItems.Clear();
+                _excludedGameIds.Clear();
+                UpdateRandomPool();
                 IsSteamConnected = false;
                 SelectedGame = null;
                 EligibleGames = new List<SteamGame>();
@@ -267,8 +336,10 @@ namespace AchieveRoll.Wpf.ViewModels
                 AchievementProgress = await Task.Run(() =>
                     _steamAchievementService.LoadProgress(steamInfo));
 
-                int gamesWithProgress = Games.Count(game =>
-                    AchievementProgress.ContainsKey(game.AppId));
+                int gamesWithProgress = Games.Count(game => AchievementProgress.ContainsKey(game.AppId));
+
+                _excludedGameIds = await Task.Run(() =>
+                    _gameExclusionService.LoadExcludedGames(steamInfo.SteamId));
 
                 UpdateEligibleGames();
 
@@ -672,18 +743,132 @@ namespace AchieveRoll.Wpf.ViewModels
         {
             SelectedGame = null;
 
-            EligibleGames = _gameFilterService.FilterGames(
-                Games, AchievementProgress);
+            List<SteamGame> suitableGames =
+                _gameFilterService.FilterGames(Games, AchievementProgress);
 
             GameListItems.Clear();
 
-            foreach (SteamGame game in EligibleGames)
+            foreach (SteamGame game in suitableGames)
             {
                 if (AchievementProgress.TryGetValue(
                     game.AppId, out SteamAchievementProgress? progress) &&
                     progress != null)
                 {
                     GameListItems.Add(new GameListItemViewModel(game, progress));
+                }
+            }
+
+            UpdateRandomPool();
+        }
+
+        private bool FilterGameList(object item)
+        {
+            if (item is not GameListItemViewModel game)
+            {
+                return false;
+            }
+
+            bool isExcluded = _excludedGameIds.Contains(game.Game.AppId);
+
+            if (isExcluded != ShowExcludedGames)
+            {
+                return false;
+            }
+
+            return game.Name.Contains(
+                GameSearchText.Trim(),
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void UpdateRandomPool()
+        {
+            EligibleGames = GameListItems
+                .Where(item => !_excludedGameIds.Contains(item.Game.AppId))
+                .Select(item => item.Game)
+                .ToList();
+
+            GameListView.Refresh();
+
+            PropertyChanged?.Invoke(this,
+                new PropertyChangedEventArgs(nameof(EligibleGameCount)));
+
+            PropertyChanged?.Invoke(this,
+                new PropertyChangedEventArgs(nameof(ExcludedGameCount)));
+        }
+
+        private void ToggleGameExclusion(GameListItemViewModel item)
+        {
+            if (SteamInfo == null || !IsSteamConnected ||
+                _isLoading || IsRolling)
+            {
+                return;
+            }
+
+            try
+            {
+                bool isExcluded =
+                    !_excludedGameIds.Contains(item.Game.AppId);
+
+                _excludedGameIds = _gameExclusionService.SetExcluded(
+                    SteamInfo.SteamId, item.Game.AppId, isExcluded);
+
+                if (isExcluded && SelectedGame?.AppId == item.Game.AppId)
+                {
+                    SelectedGame = null;
+                }
+
+                UpdateRandomPool();
+            }
+            catch (Exception exception)
+            {
+                Status = "Не удалось изменить список исключённых игр.";
+                Debug.WriteLine(exception);
+            }
+        }
+
+        private void ApplyGameSorting()
+        {
+            using (GameListView.DeferRefresh())
+            {
+                GameListView.SortDescriptions.Clear();
+
+                switch (GameSortIndex)
+                {
+                    case 0:
+                        GameListView.SortDescriptions.Add(
+                            new SortDescription("Name",
+                                ListSortDirection.Ascending));
+                        break;
+
+                    case 1:
+                        GameListView.SortDescriptions.Add(
+                            new SortDescription("Name",
+                                ListSortDirection.Descending));
+                        break;
+
+                    case 2:
+                        GameListView.SortDescriptions.Add(
+                            new SortDescription("ProgressPercentage",
+                                ListSortDirection.Descending));
+                        break;
+
+                    case 3:
+                        GameListView.SortDescriptions.Add(
+                            new SortDescription("ProgressPercentage",
+                                ListSortDirection.Ascending));
+                        break;
+
+                    case 4:
+                        GameListView.SortDescriptions.Add(
+                            new SortDescription("Remaining",
+                                ListSortDirection.Ascending));
+                        break;
+
+                    case 5:
+                        GameListView.SortDescriptions.Add(
+                            new SortDescription("Remaining",
+                                ListSortDirection.Descending));
+                        break;
                 }
             }
         }

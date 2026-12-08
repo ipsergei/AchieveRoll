@@ -9,6 +9,7 @@ namespace AchieveRoll.Wpf.ViewModels
 
         public int Unlocked { get; }
         public int Total { get; }
+        public int Remaining => Total - Unlocked;
 
         public string ProgressText => $"{Unlocked}/{Total}";
 

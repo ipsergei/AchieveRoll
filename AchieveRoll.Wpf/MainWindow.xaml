@@ -128,14 +128,14 @@
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                             </DataTrigger>
 
-                                            <DataTrigger Binding="{Binding GameListItems.Count}"
-                                         Value="0">
+                                            <DataTrigger Binding="{Binding EligibleGameCount}"
+                                                         Value="0">
                                                 <Setter Property="IsEnabled"
-                                        Value="False"/>
+                                                        Value="False"/>
                                                 <Setter Property="Content"
-                                        Value="Нет подходящих игр"/>
+                                                        Value="Нет подходящих игр"/>
                                                 <Setter Property="Background"
-                                        Value="#353540"/>
+                                                        Value="#353540"/>
                                             </DataTrigger>
                                         </Style.Triggers>
 
@@ -264,30 +264,142 @@
 
                         </Grid>
 
-                        <Grid Grid.Row="1" Margin="0,0,0,16">
-                            <TextBlock Text="Подходящие игры"
-                                       Foreground="White"
-                                       FontSize="22"
-                                       FontWeight="SemiBold"/>
+                        <StackPanel Grid.Row="1" Margin="0,0,0,16">
 
-                            <Border Background="#262236"
-                                    CornerRadius="8"
-                                    Padding="12,5"
-                                    HorizontalAlignment="Right">
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                                <TextBlock Text="{Binding GameListItems.Count}"
-                                           Foreground="#A78BFA"
-                                           FontSize="14"
-                                           FontWeight="SemiBold"/>
+                                <TextBlock FontSize="22"
+                                           FontWeight="SemiBold"
+                                           Foreground="White">
 
-                            </Border>
-                        </Grid>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Подходящие игры"/>
+
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowExcludedGames}"
+                                                             Value="True">
+                                                    <Setter Property="Text" Value="Исключённые игры"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+
+                                </TextBlock>
+
+                                <Border Grid.Column="1"
+                                        Background="#262236"
+                                        CornerRadius="8"
+                                        Padding="12,5"
+                                        Margin="12,0,0,0">
+
+                                    <TextBlock Foreground="#A78BFA"
+                                               FontSize="14"
+                                               FontWeight="SemiBold">
+
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text"
+                                                        Value="{Binding EligibleGameCount}"/>
+
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ShowExcludedGames}"
+                                                                 Value="True">
+                                                        <Setter Property="Text"
+                                                                Value="{Binding ExcludedGameCount}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+
+                                    </TextBlock>
+                                </Border>
+
+                                <CheckBox Grid.Column="2"
+                                          Content="Исключённые игры"
+                                          IsChecked="{Binding ShowExcludedGames}"
+                                          Foreground="#A78BFA"
+                                          FontSize="14"
+                                          HorizontalAlignment="Right"
+                                          VerticalAlignment="Center"/>
+
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="280"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Background="#1C1C27"
+                                        BorderBrush="#30303D"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Height="38"
+                                        Margin="0,0,12,0">
+
+                                    <Grid>
+                                        <TextBlock Text="Поиск по названию..."
+                                                   Foreground="#9494A8"
+                                                   Margin="12,0"
+                                                   VerticalAlignment="Center"
+                                                   IsHitTestVisible="False">
+
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility"
+                                                            Value="Collapsed"/>
+
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding GameSearchText}"
+                                                                     Value="">
+                                                            <Setter Property="Visibility"
+                                                                    Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+
+                                        </TextBlock>
+
+                                        <TextBox Text="{Binding GameSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                                 Background="Transparent"
+                                                 Foreground="White"
+                                                 CaretBrush="White"
+                                                 BorderThickness="0"
+                                                 Padding="12,0"
+                                                 FontSize="14"
+                                                 VerticalContentAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+
+                                <ComboBox Grid.Column="1"
+                                          Style="{StaticResource DarkComboBox}"
+                                          SelectedIndex="{Binding GameSortIndex}">          
+
+                                    <ComboBoxItem Content="По названию (А–Я)"/>
+                                    <ComboBoxItem Content="По названию (Я–А)"/>
+                                    <ComboBoxItem Content="Высокий прогресс"/>
+                                    <ComboBoxItem Content="Низкий прогресс"/>
+                                    <ComboBoxItem Content="Меньше оставшихся достижений"/>
+                                    <ComboBoxItem Content="Больше оставшихся достижений"/>
+
+                                </ComboBox>
+                            </Grid>
+
+                        </StackPanel>
 
                         <Grid Grid.Row="2" Margin="0,0,37,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="110"/>
                                 <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="112"/>
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Text="Название игры"
@@ -305,7 +417,7 @@
                         </Grid>
 
                         <ListBox Grid.Row="3"
-                                 ItemsSource="{Binding GameListItems}"
+                                 ItemsSource="{Binding GameListView}"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -346,6 +458,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="110"/>
                                             <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="112"/>
                                         </Grid.ColumnDefinitions>
 
                                         <Grid Margin="0,0,12,0">
@@ -397,15 +510,49 @@
                                    VerticalAlignment="Center"/>
 
                                         <ProgressBar Grid.Column="2"
-                                     Value="{Binding ProgressPercentage,
-                                                     Mode=OneWay}"
-                                     Maximum="100"
-                                     Height="6"
-                                     Background="#353540"
-                                     Foreground="#8B5CF6"
-                                     BorderThickness="0"
-                                     VerticalAlignment="Center"
-                                     Margin="8,0"/>
+                                                     Value="{Binding ProgressPercentage,
+                                                                     Mode=OneWay}"
+                                                     Maximum="100"
+                                                     Height="6"
+                                                     Background="#353540"
+                                                     Foreground="#8B5CF6"
+                                                     BorderThickness="0"
+                                                     VerticalAlignment="Center"
+                                                     Margin="8,0"/>
+
+                                        <Button Grid.Column="3"
+                                                Command="{Binding DataContext.ToggleGameExclusionCommand,
+                                                          RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Height="34"
+                                                FontSize="12"
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center">
+
+                                            <Button.Style>
+                                                <Style TargetType="Button"
+                                                       BasedOn="{StaticResource PrimaryButton}">
+
+                                                    <Setter Property="Content" Value="Исключить"/>
+                                                    <Setter Property="Background" Value="#302940"/>
+
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DataContext.ShowExcludedGames, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                     Value="True">
+                                                            <Setter Property="Content" Value="Вернуть"/>
+                                                            <Setter Property="Background" Value="#8B5CF6"/>
+                                                        </DataTrigger>
+
+                                                        <DataTrigger Binding="{Binding DataContext.IsRolling, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                     Value="True">
+                                                            <Setter Property="IsEnabled" Value="False"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+
                                     </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -625,11 +772,11 @@
                             <DockPanel Margin="0,0,0,20">
 
                                 <Button Content="Назад"
-                        Command="{Binding BackToHistoryCommand}"
-                        Style="{StaticResource PrimaryButton}"
-                        Width="100"
-                        Height="40"
-                        DockPanel.Dock="Left"/>
+                                        Command="{Binding BackToHistoryCommand}"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Width="100"
+                                        Height="40"
+                                        DockPanel.Dock="Left"/>
 
                                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Right">
