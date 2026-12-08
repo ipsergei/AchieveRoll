@@ -71,5 +71,43 @@ namespace AchieveRoll.Tests
             Assert.AreEqual(2,
                 result.Count(item => item.IsUnlocked == false));
         }
+
+        [TestMethod]
+        public void ApplyIconsPreservesStatus()
+        {
+            SteamAchievementCatalogService service = new();
+
+            List<SteamAchievement> achievements = new()
+        {
+            new SteamAchievement("first", "First", "Description", true),
+            new SteamAchievement("second", "Second", "", false),
+            new SteamAchievement("third", "Third", "", null)
+        };
+
+            List<SteamAchievement> catalog = new()
+        {
+            new SteamAchievement("first", "First", "", null,
+                "color.jpg", "gray.jpg"),
+            new SteamAchievement("second", "Second", "", null,
+                "color.jpg", "gray.jpg"),
+            new SteamAchievement("third", "Third", "", null,
+                "color.jpg", "gray.jpg")
+        };
+
+            List<SteamAchievement> result =
+                service.ApplyIcons(achievements, catalog);
+
+            Assert.AreEqual(3, result.Count);
+
+            Assert.IsTrue(result[0].IsUnlocked == true);
+            Assert.IsTrue(result[1].IsUnlocked == false);
+            Assert.IsNull(result[2].IsUnlocked);
+
+            Assert.AreEqual("color.jpg", result[0].DisplayIconUrl);
+            Assert.AreEqual("gray.jpg", result[1].DisplayIconUrl);
+            Assert.AreEqual("gray.jpg", result[2].DisplayIconUrl);
+
+            Assert.AreEqual("Description", result[0].Description);
+        }
     }
 }

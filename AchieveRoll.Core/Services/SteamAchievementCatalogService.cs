@@ -176,16 +176,13 @@ namespace AchieveRoll.Core.Services
 
                 if (achievement.IsUnlocked == null)
                 {
-                    if (achievement.IsUnlocked == null)
-                    {
-                        result[i] = new SteamAchievement(
-                            achievement.Id,
-                            achievement.Name,
-                            achievement.Description,
-                            missingStatus,
-                            achievement.IconUrl,
-                            achievement.GrayIconUrl);
-                    }   
+                    result[i] = new SteamAchievement(
+                        achievement.Id,
+                        achievement.Name,
+                        achievement.Description,
+                        missingStatus,
+                        achievement.IconUrl,
+                        achievement.GrayIconUrl);
                 }
             }
 
