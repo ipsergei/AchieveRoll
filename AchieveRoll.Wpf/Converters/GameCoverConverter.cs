@@ -33,59 +33,57 @@ namespace AchieveRoll.Wpf.Converters
 
             try
             {
-                string? imagePath = Path.Combine(directoryPath, "header.jpg");
-
-                if (!File.Exists(imagePath))
+                string[] patterns =
                 {
-                    imagePath = Path.Combine(directoryPath, "library_header.jpg");
-                }
+                    "header.jpg",
+                    "library_header.jpg",
+                    "header_russian.jpg",
+                    "library_header_russian.jpg",
+                    "header_*.jpg",
+                    "library_header_*.jpg",
+                    "library_hero.jpg"
+                };
 
-                if (!File.Exists(imagePath))
+                HashSet<string> checkedPaths = new(
+                    StringComparer.OrdinalIgnoreCase);
+
+                foreach (string pattern in patterns)
                 {
-                    imagePath = Directory.EnumerateFiles(
+                    foreach (string imagePath in Directory.EnumerateFiles(
                         directoryPath,
-                        "library_header.jpg",
-                        SearchOption.AllDirectories).FirstOrDefault();
-                }
-
-                if (imagePath == null)
-                {
-                    imagePath = Directory.EnumerateFiles(
-                        directoryPath,
-                        "header.jpg",
-                        SearchOption.AllDirectories).FirstOrDefault();
-                }
-
-                if (imagePath == null)
-                {
-                    string[] patterns =
+                        pattern,
+                        SearchOption.AllDirectories))
                     {
-                        "header_russian.jpg",
-                        "library_header_russian.jpg",
-                        "header_*.jpg",
-                        "library_header_*.jpg",
-                        "library_hero.jpg"
-                    };
-
-                    foreach (string pattern in patterns)
-                    {
-                        imagePath = Directory.EnumerateFiles(
-                            directoryPath,
-                            pattern,
-                            SearchOption.AllDirectories).FirstOrDefault();
-
-                        if (imagePath != null)
+                        if (!checkedPaths.Add(imagePath))
                         {
-                            break;
+                            continue;
+                        }
+
+                        BitmapImage? image = LoadImage(imagePath);
+
+                        if (image != null)
+                        {
+                            return image;
                         }
                     }
                 }
 
-                if (imagePath == null)
-                {
-                    return null;
-                }
+                return null;
+            }
+            catch (Exception exception) when (
+                exception is IOException or
+                UnauthorizedAccessException or
+                ArgumentException or
+                NotSupportedException)
+            {
+                return null;
+            }
+        }
 
+        private BitmapImage? LoadImage(string imagePath)
+        {
+            try
+            {
                 using FileStream stream = new(
                     imagePath,
                     FileMode.Open,
