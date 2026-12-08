@@ -506,13 +506,6 @@ namespace AchieveRoll.Wpf.ViewModels
                 Debug.WriteLine(exception);
             }
 
-            if (localAchievements != null &&
-                localAchievements.Count > 0 &&
-                (progress == null || localAchievements.Count == progress.Total))
-            {
-                return localAchievements;
-            }
-
             try
             {
                 List<SteamAchievement> catalog =
@@ -521,6 +514,14 @@ namespace AchieveRoll.Wpf.ViewModels
                 if (catalog.Count == 0)
                 {
                     return localAchievements;
+                }
+
+                if (localAchievements != null &&
+                    localAchievements.Count > 0 &&
+                    (progress == null || localAchievements.Count == progress.Total))
+                {
+                    return _achievementCatalogService.ApplyIcons(
+                        localAchievements, catalog);
                 }
 
                 Dictionary<string, bool?> statuses = new();

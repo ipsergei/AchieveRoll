@@ -51,11 +51,26 @@ namespace AchieveRoll.Core.Services
                 string name = ReadString(item, "localized_name") ?? id;
                 string description = ReadString(item, "localized_desc") ?? "";
 
-                achievements.Add(new SteamAchievement(
-                    id, name, description, null));
+                string? iconUrl = BuildIconUrl(appId, ReadString(item, "icon"));
+
+                string? grayIconUrl = BuildIconUrl(appId, ReadString(item, "icon_gray"));
+
+                achievements.Add(new SteamAchievement(id, name, description, null, iconUrl, grayIconUrl));
             }
 
             return achievements;
+        }
+
+        private string? BuildIconUrl(uint appId, string? fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+            {
+                return null;
+            }
+
+            return "https://shared.fastly.steamstatic.com/" +
+                   $"community_assets/images/apps/{appId}/" +
+                   Uri.EscapeDataString(fileName);
         }
 
         private string? ReadString(JsonElement data, string propertyName)
@@ -67,6 +82,37 @@ namespace AchieveRoll.Core.Services
             }
 
             return null;
+        }
+
+        public List<SteamAchievement> ApplyIcons(
+            List<SteamAchievement> achievements,
+            List<SteamAchievement> catalog)
+        {
+            Dictionary<string, SteamAchievement> catalogById =
+                catalog.ToDictionary(achievement => achievement.Id);
+
+            List<SteamAchievement> result = new();
+
+            foreach (SteamAchievement achievement in achievements)
+            {
+                if (catalogById.TryGetValue(
+                    achievement.Id, out SteamAchievement? catalogItem))
+                {
+                    result.Add(new SteamAchievement(
+                        achievement.Id,
+                        achievement.Name,
+                        achievement.Description,
+                        achievement.IsUnlocked,
+                        catalogItem.IconUrl,
+                        catalogItem.GrayIconUrl));
+                }
+                else
+                {
+                    result.Add(achievement);
+                }
+            }
+
+            return result;
         }
 
         public List<SteamAchievement> ApplyProgress(
@@ -84,7 +130,9 @@ namespace AchieveRoll.Core.Services
                     achievement.Id,
                     achievement.Name,
                     achievement.Description,
-                    isUnlocked));
+                    isUnlocked,
+                    achievement.IconUrl,
+                    achievement.GrayIconUrl));
             }
 
             if (progress == null ||
@@ -132,7 +180,9 @@ namespace AchieveRoll.Core.Services
                         achievement.Id,
                         achievement.Name,
                         achievement.Description,
-                        missingStatus);
+                        missingStatus,
+                        achievement.IconUrl,
+                        achievement.GrayIconUrl);
                 }
             }
 
